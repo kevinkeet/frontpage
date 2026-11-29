@@ -1,4 +1,4 @@
 key,label,description,offset_now_ft,offset_dec15_ft,offset_feb15_ft
 hold,Stays,Stays at today's level,1.02,1.02,1.02
-recede,Recedes,Recedes like past El Niños,1.02,0.9,0.81
-fast,Recedes fast,Recedes fast,1.02,0.74,0.7
+recede,Recedes,Recedes like past El Niños,1.02,0.91,0.82
+fast,Recedes fast,Recedes fast,1.02,0.75,0.71
