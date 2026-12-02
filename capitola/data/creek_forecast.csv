@@ -1,9 +1,9 @@
 date,rain_in,wetness_in,peak_flow_cfs,peak_stage_ft,p_action,p_minor,p_moderate,likely_level,high_tide_ft,compound,source,still_water_ft,creek_now_stage_ft,creek_now_flow_cfs,wetness_now_in,rain_needed_action_in,rain_needed_minor_in,rain_needed_moderate_in
-2026-12-01,0.0,5.5,,,0.0,0.0,0.0,None,4.05,False,NWS rain forecast,5.46,2.78,16.2,5.5,9.9,12.4,14.1
-2026-12-02,0.0,5.5,,,0.0,0.0,0.0,None,5.09,False,NWS rain forecast,6.5,2.78,16.2,5.5,9.9,12.4,14.1
-2026-12-03,0.5,5.4,,,0.0,0.0,0.0,None,5.43,False,NWS rain forecast,6.84,2.78,16.2,5.5,9.9,12.4,14.1
-2026-12-04,0.22,5.4,,,0.0,0.0,0.0,None,5.68,False,NWS rain forecast,7.09,2.78,16.2,5.5,9.9,12.4,14.1
-2026-12-05,0.0,5.9,,,0.0,0.0,0.0,None,5.83,False,NWS rain forecast,7.24,2.78,16.2,5.5,9.9,12.4,14.1
-2026-12-06,0.0,5.3,,,0.0,0.0,0.0,None,5.95,False,NWS rain forecast,7.36,2.78,16.2,5.5,9.9,12.4,14.1
-2026-12-07,0.0,5.3,,,0.0,0.0,0.0,None,5.93,False,NWS rain forecast,7.34,2.78,16.2,5.5,9.9,12.4,14.1
-2026-12-08,0.0,5.3,,,0.0,0.0,0.0,None,5.94,False,NWS rain forecast,7.35,2.78,16.2,5.5,9.9,12.4,14.1
+2026-12-01,0.0,5.5,,,0.0,0.0,0.0,None,4.05,False,NWS rain forecast,5.47,2.78,16.2,5.5,9.9,12.4,14.1
+2026-12-02,0.0,5.5,,,0.0,0.0,0.0,None,5.09,False,NWS rain forecast,6.51,2.78,16.2,5.5,9.9,12.4,14.1
+2026-12-03,0.5,5.4,,,0.0,0.0,0.0,None,5.43,False,NWS rain forecast,6.85,2.78,16.2,5.5,9.9,12.4,14.1
+2026-12-04,0.22,5.4,,,0.0,0.0,0.0,None,5.68,False,NWS rain forecast,7.1,2.78,16.2,5.5,9.9,12.4,14.1
+2026-12-05,0.0,5.9,,,0.0,0.0,0.0,None,5.83,False,NWS rain forecast,7.25,2.78,16.2,5.5,9.9,12.4,14.1
+2026-12-06,0.0,5.3,,,0.0,0.0,0.0,None,5.95,False,NWS rain forecast,7.37,2.78,16.2,5.5,9.9,12.4,14.1
+2026-12-07,0.0,5.3,,,0.0,0.0,0.0,None,5.93,False,NWS rain forecast,7.35,2.78,16.2,5.5,9.9,12.4,14.1
+2026-12-08,0.0,5.3,,,0.0,0.0,0.0,None,5.94,False,NWS rain forecast,7.36,2.78,16.2,5.5,9.9,12.4,14.1
