@@ -7,3 +7,4 @@ date,rain_in,wetness_in,peak_flow_cfs,peak_stage_ft,p_action,p_minor,p_moderate,
 2026-12-10,0.0,12.9,,,0.0,0.0,0.0,None,5.72,False,NWS rain forecast,6.61,2.66,11.0,12.9,6.6,8.3,9.4
 2026-12-11,0.0,12.9,,,0.0,0.0,0.0,None,5.5,False,NWS rain forecast,6.39,2.66,11.0,12.9,6.6,8.3,9.4
 2026-12-12,0.0,12.9,,,0.0,0.0,0.0,None,5.26,False,NWS rain forecast,6.15,2.66,11.0,12.9,6.6,8.3,9.4
+2026-12-13,0.0,12.9,,,0.0,0.0,0.0,None,4.93,False,NWS rain forecast,5.82,2.66,11.0,12.9,6.6,8.3,9.4
