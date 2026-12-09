@@ -106,6 +106,68 @@
     return row;
   }
 
+  // ---------- Game tiles ----------
+  // Each game gets a small drawing of itself. Static markup, no user content.
+  const TILE_ART = {
+    drill:
+      '<svg viewBox="0 0 64 64" width="60" height="60">' +
+      '<circle cx="29" cy="35" r="26" fill="#2f5fd0"/><circle cx="29" cy="35" r="19" fill="#fff"/>' +
+      '<circle cx="29" cy="35" r="12" fill="#2f5fd0"/><circle cx="29" cy="35" r="5" fill="#f2594b"/>' +
+      '<path d="M30 34 L55 9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M48 7 h9 v9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    deepcut:
+      '<div class="art-ocean"><svg viewBox="0 0 64 64" width="64" height="64">' +
+      '<path d="M0 12 q8 -6 16 0 t16 0 t16 0 t16 0" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.5"/>' +
+      '<circle cx="48" cy="26" r="3" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>' +
+      '<circle cx="53" cy="36" r="2" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/>' +
+      '<circle cx="45" cy="44" r="4" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/></svg>' +
+      '<span class="art-diver">🤿</span><span class="art-whale">🐋</span></div>',
+    conn:
+      '<div class="art-conn">' +
+      '<i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i>' +
+      '<i></i><i class="s"></i><i></i><i></i>' +
+      '<i></i><i></i><i class="s"></i><i></i>' +
+      '<i></i><i></i><i></i><i class="s"></i></div>',
+    vocab:
+      '<div class="art-wordle"><i class="g">L</i><i class="y">U</i><i class="x">C</i><i class="g">I</i><i class="g">D</i></div>',
+    mini:
+      '<div class="art-mini"><i>A</i><i class="on">B ✓</i><i>C</i><i>D</i></div>',
+    editor:
+      '<div class="art-editor"><span class="art-struck">it’s</span><span class="art-fix">its</span></div>',
+    sprint:
+      '<svg viewBox="0 0 64 64" width="60" height="60">' +
+      '<path d="M4 22 h11 M2 32 h9 M6 42 h9" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/>' +
+      '<path d="M38 4 L17 36 h14 l-6 24 L50 26 H36 Z" fill="#f4ab1f" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>'
+  };
+
+  const TILE_TAGLINE = {
+    drill: 'A one-minute lesson, then 4 questions',
+    deepcut: 'Dive for the rarest right word',
+    conn: 'Find four groups of four',
+    mini: 'Five questions picked for you',
+    vocab: 'Guess the SAT word in 6 tries',
+    editor: 'Fix sentences against the clock',
+    sprint: 'Sixty seconds of quick math'
+  };
+
+  function gameTile(g, opts) {
+    const rec = store.dailyRecord(g.key);
+    return el('button', {
+      class: 'gt gt-' + g.key + (opts.wide ? ' wide' : '') + (rec ? ' done' : ''),
+      onclick: () => SAT.router.navigate(g.route)
+    }, [
+      el('div', { class: 'gt-art', 'aria-hidden': 'true', html: TILE_ART[g.key] || '' }),
+      el('div', { class: 'gt-body' }, [
+        opts.badge ? el('span', { class: 'gt-badge' }, [opts.badge]) : null,
+        el('span', { class: 'gt-name' }, [opts.title || g.name]),
+        el('span', { class: 'gt-desc' }, [TILE_TAGLINE[g.key] || g.desc]),
+        el('span', { class: 'gt-status' }, [
+          rec ? '✓ ' + g.result(rec) : el('span', { class: 'gt-play' }, ['Play'])
+        ])
+      ])
+    ]);
+  }
+
   // ---------- Home ----------
   SAT.router.register('/', (view) => {
     store.ensurePlanStart();
@@ -135,36 +197,6 @@
       weekStrip()
     ]));
 
-    steps.forEach((g, i) => {
-      const rec = recs[i];
-      const isNext = !rec && recs.slice(0, i).every(Boolean);
-
-      if (rec) {
-        view.appendChild(el('div', { class: 'path-row done' }, [
-          el('span', { class: 'path-check' }, ['✓']),
-          el('span', { class: 'path-row-name' }, [g.name]),
-          el('span', { class: 'path-row-result' }, [g.result(rec)])
-        ]));
-      } else if (isNext) {
-        view.appendChild(el('button', {
-          class: 'path-card game-card ' + g.cls,
-          onclick: () => SAT.router.navigate(g.route)
-        }, [
-          el('div', { class: 'path-step' }, ['Step ' + (i + 1) + ' of ' + steps.length]),
-          el('div', { class: 'game-icon' }, [g.icon]),
-          el('div', { class: 'game-name' }, [g.key === 'drill' ? 'Focus: ' + SK.name(focusId) : g.name]),
-          el('div', { class: 'game-desc' }, [g.key === 'drill' ? 'A quick skim of one SAT skill, then 4 questions on it.' : g.desc]),
-          el('div', { class: 'game-status todo' }, ['Start →'])
-        ]));
-      } else {
-        view.appendChild(el('div', { class: 'path-row upcoming' }, [
-          el('span', { class: 'path-check' }, [String(i + 1)]),
-          el('span', { class: 'path-row-name' }, ['Then: ' + g.name]),
-          el('span', { class: 'path-row-result' }, [g.icon + ' ~3 min'])
-        ]));
-      }
-    });
-
     const due = store.dueComebackKeys().length;
     if (due && doneSteps < steps.length) {
       view.appendChild(el('p', { class: 'comeback-line' }, [
@@ -175,27 +207,25 @@
     if (doneSteps === steps.length) {
       view.appendChild(el('div', { class: 'path-card-done' }, [
         el('div', { class: 'big' }, ['🎉']),
-        el('p', {}, ['That’s the plan — your streak is safe. Want more? The extras below are always open.'])
+        el('p', {}, ['That’s the plan, and your streak is safe. Every game below is still open if you want more.'])
       ]));
     }
 
-    // Everything else, tucked away so the default view stays calm.
-    const extras = GAMES.filter((g) => steps.indexOf(g) === -1);
-    const details = el('details', { class: 'more-games' }, [
-      el('summary', {}, ['More games & practice']),
-      ...extras.map((g) => {
-        const rec = store.dailyRecord(g.key);
-        return el('button', {
-          class: 'extra-row',
-          onclick: () => SAT.router.navigate(g.route)
-        }, [
-          el('span', { class: 'extra-icon' }, [g.icon]),
-          el('span', { class: 'extra-name' }, [g.name]),
-          el('span', { class: 'extra-status' + (rec ? ' done' : '') }, [rec ? '✓ ' + g.result(rec) : 'Play →'])
-        ]);
-      })
-    ]);
-    view.appendChild(details);
+    // Today's two steps lead as wide tiles; the rest sit in a 2×2 grid.
+    const grid = el('div', { class: 'game-tiles' });
+    grid.appendChild(gameTile(focusG, {
+      wide: true,
+      badge: recs[0] ? 'Step 1 · Done' : 'Step 1 · Today’s lesson',
+      title: 'Focus: ' + SK.name(focusId)
+    }));
+    grid.appendChild(gameTile(bonusG, {
+      wide: true,
+      badge: recs[1] ? 'Step 2 · Done' : 'Step 2 · Today’s game'
+    }));
+    const rest = GAMES.filter((g) => steps.indexOf(g) === -1);
+    // An odd tile out stretches to full width instead of leaving a hole.
+    rest.forEach((g, i) => grid.appendChild(gameTile(g, { wide: rest.length % 2 === 1 && i === rest.length - 1 })));
+    view.appendChild(grid);
 
     view.appendChild(el('div', { class: 'home-footer' }, [
       el('button', { class: 'btn secondary', onclick: () => SAT.router.navigate('/stats') }, ['📊 My syllabus & progress']),
