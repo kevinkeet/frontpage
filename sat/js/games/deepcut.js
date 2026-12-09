@@ -1,41 +1,66 @@
-// SAT Daily — Deep Cut: a rarity word game. Five open prompts, 30 seconds
-// each. Any valid answer scores, but the rarer and more SAT-level the answer,
-// the more it scores. The reveal after each prompt (the best answers you
-// didn't give, with definitions) is where the learning happens.
+// SAT Daily — Deep Cut: a rarity word game set on an ocean dive. Five open
+// prompts a day; any valid answer scores, and rarer, more SAT-level answers
+// score more. Points become depth: the water darkens as you sink through the
+// real ocean zones. The reveal after each prompt (the power words you didn't
+// use, with definitions) is where the learning happens.
 (function () {
-  const { el, modal, share, dayIndex, seededRng, shuffle } = SAT.util;
+  const { el, share, dayIndex, seededRng, shuffle } = SAT.util;
   const store = SAT.store;
-  const SECONDS = 30;
 
   const TIERS = [
-    { name: 'Everyday', pts: 10, emoji: '⬜' },
-    { name: 'Solid', pts: 30, emoji: '🟨' },
-    { name: 'Sharp', pts: 60, emoji: '🟩' },
-    { name: 'Deep Cut', pts: 85, emoji: '🟦' },
-    { name: '800 Club', pts: 100, emoji: '🟪' }
+    { name: 'Everyday', pts: 10, creature: '🦀' },
+    { name: 'Solid', pts: 30, creature: '🐠' },
+    { name: 'Sharp', pts: 60, creature: '🐙' },
+    { name: 'Deep Cut', pts: 85, creature: '🦑' },
+    { name: '800 Club', pts: 100, creature: '🐋' }
   ];
-  const MISS_EMOJI = '⬛';
-  const RANKS = [
-    { min: 0, name: 'Warming up' },
-    { min: 50, name: 'On the board' },
-    { min: 150, name: 'Solid' },
-    { min: 250, name: 'Sharp' },
-    { min: 350, name: 'Deep Thinker' },
-    { min: 450, name: '800 Club' }
-  ];
+  const MISS = '🫧';
 
-  // One prompt per slot keeps each day's five varied.
-  const SLOTS = [['syn', 'ant'], ['tone', 'rhet'], ['root'], ['trans', 'gram'], ['math']];
+  // Score -> depth follows the real ocean zones down to the deepest point on Earth.
+  const ZONES = [
+    { min: 0, name: 'Sunlight Zone', note: 'plenty of light up here' },
+    { min: 60, name: 'Twilight Zone', note: 'the light is fading' },
+    { min: 150, name: 'Midnight Zone', note: 'no sunlight reaches this deep' },
+    { min: 250, name: 'The Abyss', note: 'near freezing, crushing pressure' },
+    { min: 350, name: 'The Trenches', note: 'deeper than almost anything lives' },
+    { min: 450, name: 'Challenger Deep', note: 'the bottom of the world' }
+  ];
+  const DEPTH_CURVE = [[0, 0], [60, 200], [150, 1000], [250, 4000], [350, 6000], [450, 10000], [500, 10935]];
+
+  function depthFor(score) {
+    for (let i = 1; i < DEPTH_CURVE.length; i++) {
+      const [s0, d0] = DEPTH_CURVE[i - 1];
+      const [s1, d1] = DEPTH_CURVE[i];
+      if (score <= s1) return Math.round(d0 + ((score - s0) / (s1 - s0)) * (d1 - d0));
+    }
+    return DEPTH_CURVE[DEPTH_CURVE.length - 1][1];
+  }
+  function zoneFor(score) {
+    let z = ZONES[0];
+    ZONES.forEach((x) => { if (score >= x.min) z = x; });
+    return z;
+  }
+  function fmtDepth(m) { return Math.round(m).toLocaleString('en-US') + ' m'; }
+  // 0 at the surface, 1 at the bottom; eased so the first points visibly darken the water.
+  function darkness(score) { return Math.pow(Math.min(1, score / 450), 0.8); }
+
   const FAMILY_LABEL = {
     syn: 'Vocabulary', ant: 'Opposites', tone: 'Tone words', rhet: 'Reading & rhetoric',
     root: 'Word roots', trans: 'Transitions', gram: 'Grammar', math: 'Math talk'
   };
+  // One prompt per slot keeps each day varied. A new player's first dives
+  // lean on everyday vocabulary before roots, grammar and math show up.
+  const SLOTS = [['syn', 'ant'], ['tone', 'rhet'], ['root'], ['trans', 'gram'], ['math']];
+  const BEGINNER_SLOTS = [['syn'], ['syn', 'ant'], ['ant', 'syn'], ['trans', 'tone'], ['tone', 'syn', 'ant']];
+  const BEGINNER_DIVES = 3;
+  const FAMILY_EASE = { syn: 1, ant: 1.5, trans: 2, tone: 2.5, root: 3, gram: 3, rhet: 3.5, math: 3.5 };
 
   function family(p) { return p.id.split('-')[0]; }
-  function rankFor(score) {
-    let r = RANKS[0];
-    RANKS.forEach((x) => { if (score >= x.min) r = x; });
-    return r;
+  // Lower = easier: friendlier families first, and prompts with many
+  // everyday answers are easier to score on.
+  function difficulty(p) {
+    const easyAnswers = p.tiers[0].length + p.tiers[1].length;
+    return (FAMILY_EASE[family(p)] || 3) - Math.min(1, easyAnswers / 40);
   }
   function total(results) {
     return results.reduce((s, r) => s + (r.tier >= 0 ? TIERS[r.tier].pts : 0), 0);
@@ -46,7 +71,8 @@
   // A lone punctuation mark typed as the answer means its name.
   const SYMBOL_NAMES = {
     ';': 'semicolon', ':': 'colon', ',': 'comma', '.': 'period', '—': 'em dash',
-    '–': 'en dash', '-': 'dash', '(': 'parentheses', ')': 'parentheses', '()': 'parentheses', '!': 'exclamation point', '?': 'question mark'
+    '–': 'en dash', '-': 'dash', '(': 'parentheses', ')': 'parentheses', '()': 'parentheses',
+    '!': 'exclamation point', '?': 'question mark'
   };
 
   function norm(s) {
@@ -128,8 +154,7 @@
 
   // The words the reveal teaches. Tier 3 ("Deep Cut") holds the SAT power
   // words, so it comes first; tier 4 is rarer bonus vocabulary and only fills
-  // leftover slots. The player's own word and spelling variants
-  // ("em dash" / "em-dash") are skipped.
+  // leftover slots. The player's own word and spelling variants are skipped.
   function deepest(p, exclude, n) {
     const out = [];
     const seen = new Set([exclude ? norm(exclude) : '']);
@@ -146,48 +171,43 @@
   }
 
   // ---------- Prompt selection ----------
-  function slotPools() {
+  function pickPrompts(slots, rngFor, indexFor) {
     const all = window.SAT_DEEPCUT || [];
-    return SLOTS.map((fams) => all.filter((p) => fams.indexOf(family(p)) !== -1));
-  }
-
-  function fillToFive(picks, rng) {
-    const all = window.SAT_DEEPCUT || [];
-    shuffle(all, rng).forEach((p) => {
-      if (picks.length < 5 && picks.indexOf(p) === -1) picks.push(p);
+    const chosen = [];
+    slots.forEach((fams, si) => {
+      const pool = all.filter((p) => fams.indexOf(family(p)) !== -1);
+      if (!pool.length) return;
+      const order = shuffle(pool, rngFor(si));
+      const start = indexFor(order.length);
+      for (let k = 0; k < order.length; k++) {
+        const p = order[(start + k) % order.length];
+        if (chosen.indexOf(p) === -1) { chosen.push(p); break; }
+      }
     });
-    return picks;
+    shuffle(all, rngFor(99)).forEach((p) => { if (chosen.length < 5 && chosen.indexOf(p) === -1) chosen.push(p); });
+    // Every dive starts gentle and gets harder.
+    return chosen.slice(0, 5).sort((a, b) => difficulty(a) - difficulty(b));
   }
 
   // Each slot walks its own fixed shuffled order, so a prompt repeats only
   // after its whole family has come around.
-  function dailyPrompts() {
+  function dailyPrompts(beginner) {
     const di = dayIndex();
-    const picks = slotPools().map((pool, si) => {
-      if (!pool.length) return null;
-      const order = shuffle(pool, seededRng(9973 + si * 131));
-      return order[((di % order.length) + order.length) % order.length];
-    }).filter(Boolean);
-    return shuffle(fillToFive(picks, seededRng(di * 7 + 3)), seededRng(di * 31 + 7));
+    return pickPrompts(beginner ? BEGINNER_SLOTS : SLOTS,
+      (si) => seededRng(9973 + si * 131 + (beginner ? 7 : 0)),
+      (len) => ((di % len) + len) % len);
   }
 
-  function practicePrompts() {
-    const picks = slotPools().map((pool) => (pool.length ? pool[Math.floor(Math.random() * pool.length)] : null)).filter(Boolean);
-    return shuffle(fillToFive(picks));
+  function practicePrompts(beginner) {
+    return pickPrompts(beginner ? BEGINNER_SLOTS : SLOTS, () => Math.random, (len) => Math.floor(Math.random() * len));
   }
 
   // ---------- Small UI pieces ----------
-  function tierLegend() {
-    return el('div', { class: 'dc-legend' }, TIERS.map((t, i) =>
-      el('span', { class: 'dc-chip t' + i }, [t.name + ' ' + t.pts])
-    ));
+  function creatureRow(results) {
+    return results.map((r) => (r.tier >= 0 ? TIERS[r.tier].creature : MISS)).join('');
   }
 
-  function emojiRow(results) {
-    return results.map((r) => (r.tier >= 0 ? TIERS[r.tier].emoji : MISS_EMOJI)).join('');
-  }
-
-  function timerRing() {
+  function timerRing(seconds) {
     const NS = 'http://www.w3.org/2000/svg';
     const R = 26;
     const C = 2 * Math.PI * R;
@@ -201,18 +221,17 @@
       c.setAttribute('class', cls);
       return c;
     };
-    const bg = mk('dc-ring-bg');
     const fg = mk('dc-ring-fg');
     fg.setAttribute('stroke-dasharray', String(C));
     fg.setAttribute('transform', 'rotate(-90 32 32)');
-    svg.appendChild(bg);
+    svg.appendChild(mk('dc-ring-bg'));
     svg.appendChild(fg);
-    const num = el('span', { class: 'dc-ring-num' }, [String(SECONDS)]);
-    const wrap = el('div', { class: 'dc-ring-wrap', role: 'timer', 'aria-label': SECONDS + ' seconds left' }, [svg, num]);
+    const num = el('span', { class: 'dc-ring-num' }, [String(seconds)]);
+    const wrap = el('div', { class: 'dc-ring-wrap', role: 'timer', 'aria-label': seconds + ' seconds left' }, [svg, num]);
     return {
       node: wrap,
       set(s) {
-        fg.style.strokeDashoffset = String(C * (1 - s / SECONDS));
+        fg.style.strokeDashoffset = String(C * (1 - s / seconds));
         num.textContent = String(s);
         wrap.setAttribute('aria-label', s + ' seconds left');
         wrap.classList.toggle('hot', s <= 10);
@@ -220,47 +239,94 @@
     };
   }
 
-  function rankLadder(score) {
-    const max = 500;
-    const track = el('div', { class: 'dc-ladder-track' }, [
-      el('div', { class: 'dc-ladder-fill', style: 'width:' + Math.min(100, (score / max) * 100) + '%' })
-    ]);
-    RANKS.forEach((r) => {
-      track.appendChild(el('span', {
-        class: 'dc-ladder-dot' + (score >= r.min ? ' on' : ''),
-        style: 'left:' + (r.min / max) * 100 + '%',
-        title: r.name + ' (' + r.min + ')'
-      }));
-    });
-    return el('div', { class: 'dc-ladder' }, [track]);
+  function animateNumber(node, from, to, ms, fmt) {
+    if (SAT.util.reducedMotion() || from === to) { node.textContent = fmt(to); return; }
+    const start = performance.now();
+    function step(t) {
+      const k = Math.min(1, (t - start) / ms);
+      node.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1 && node.isConnected) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
 
   // ---------- The game ----------
   function render(view, practice) {
     const day = SAT.util.todayStr(); // pin: a session crossing midnight stays on this day
-    const prompts = practice ? practicePrompts() : dailyPrompts();
     const done = !practice && store.dailyRecord('deepcut', day);
-    let results = [];
+    const wip = !practice && !done ? store.getProgress('deepcut', day) : null;
+    const easyMode = wip && typeof wip.beginner === 'boolean'
+      ? wip.beginner
+      : store.raw().games.deepcut.played < BEGINNER_DIVES;
+    // A resumed dive keeps the exact prompts it started with.
+    const prompts = (wip && wip.ids ? wip.ids.map(byId).filter(Boolean) : null) ||
+      (practice ? practicePrompts(easyMode) : dailyPrompts(easyMode));
+    let results = wip && wip.results ? wip.results.slice(0, prompts.length) : [];
     let interval = null;
     const timeouts = [];
-
-    if (!practice && !done) {
-      const wip = store.getProgress('deepcut', day);
-      if (wip && wip.results) results = wip.results.slice(0, prompts.length);
-    }
 
     view.appendChild(el('div', { class: 'game-head' }, [
       el('h1', { class: 'page-title' }, ['Deep Cut']),
       practice ? el('span', { class: 'practice-tag' }, ['Practice']) : null
     ]));
-    view.appendChild(el('p', { class: 'page-sub' }, ['Name the rarest right answer. SAT-level words cut deepest.']));
+    view.appendChild(el('p', { class: 'page-sub' }, ['Dive for the rarest right answer. SAT power words take you deepest.']));
 
-    const body = el('div', { class: 'dc' });
-    view.appendChild(body);
+    // The ocean: water that darkens with depth, light rays near the surface,
+    // drifting bubbles, and a depth gauge with a diver on it.
+    const bubbles = el('div', { class: 'dc-bubbles', 'aria-hidden': 'true' });
+    for (let i = 0; i < 14; i++) {
+      const size = (4 + Math.random() * 9).toFixed(1);
+      bubbles.appendChild(el('span', {
+        style: 'left:' + (Math.random() * 90).toFixed(1) + '%;width:' + size + 'px;height:' + size + 'px;' +
+          'animation-duration:' + (6 + Math.random() * 7).toFixed(1) + 's;animation-delay:-' + (Math.random() * 12).toFixed(1) + 's'
+      }));
+    }
+    const gauge = el('div', { class: 'dc-gauge', 'aria-hidden': 'true' }, [
+      ...ZONES.slice(1).map((z) => el('span', { class: 'dc-gauge-tick', style: 'top:' + (darkness(z.min) * 100).toFixed(1) + '%' })),
+      el('span', { class: 'dc-diver' }, ['🤿'])
+    ]);
+    const content = el('div', { class: 'dc-content' });
+    const panel = el('div', { class: 'dc-ocean' }, [el('div', { class: 'dc-water' }), bubbles, gauge, content]);
+    const after = el('div', { class: 'dc-after' });
+    // Older browsers without overflow: clip can still scroll a hidden box; pin it.
+    panel.addEventListener('scroll', () => { panel.scrollLeft = 0; panel.scrollTop = 0; });
+    view.appendChild(panel);
+    view.appendChild(after);
+
+    function setDepth(score) { panel.style.setProperty('--dc-t', darkness(score).toFixed(3)); }
+
+    function later(fn, ms) { timeouts.push(setTimeout(fn, ms)); }
+
+    function swim(creature, big) {
+      if (SAT.util.reducedMotion()) return;
+      const s = el('span', {
+        class: 'dc-swimmer' + (big ? ' big' : ''), 'aria-hidden': 'true',
+        style: 'top:' + (28 + Math.random() * 40).toFixed(0) + '%'
+      }, [creature]);
+      panel.appendChild(s);
+      later(() => s.remove(), 3600);
+    }
+
+    function bubbleBurst() {
+      if (SAT.util.reducedMotion()) return;
+      for (let i = 0; i < 26; i++) {
+        const size = (6 + Math.random() * 14).toFixed(0);
+        const b = el('span', {
+          class: 'dc-burst', 'aria-hidden': 'true',
+          style: 'left:' + (20 + Math.random() * 60).toFixed(0) + '%;width:' + size + 'px;height:' + size + 'px;animation-delay:' + (Math.random() * 0.5).toFixed(2) + 's'
+        });
+        panel.appendChild(b);
+        later(() => b.remove(), 2600);
+      }
+    }
 
     function cleanup() {
       if (interval) clearInterval(interval);
       timeouts.forEach(clearTimeout);
+    }
+
+    function saveWip() {
+      if (!practice) store.saveProgress('deepcut', { ids: prompts.map((p) => p.id), results, beginner: easyMode }, day);
     }
 
     function meta() {
@@ -268,30 +334,48 @@
       prompts.forEach((_, i) => {
         const r = results[i];
         let cls = 'dc-pip';
-        if (r) cls += r.tier >= 0 ? ' t' + r.tier : ' miss';
+        if (r) cls += r.tier >= 0 ? ' got' : ' miss';
         else if (i === results.length) cls += ' cur';
-        pips.appendChild(el('span', { class: cls }));
+        pips.appendChild(el('span', { class: cls }, [r ? (r.tier >= 0 ? TIERS[r.tier].creature : MISS) : '']));
       });
       return el('div', { class: 'dc-meta' }, [
         pips,
-        el('span', { class: 'dc-score' }, [total(results) + ' pts'])
+        el('span', { class: 'dc-depth' }, ['▼ ' + fmtDepth(depthFor(total(results)))])
+      ]);
+    }
+
+    function legend() {
+      // Live examples from the "happy" prompt, so the ladder is always accurate.
+      const happy = byId('syn-happy');
+      const ex = happy ? happy.tiers.map((t) => t[0]) : ['glad', 'cheerful', 'elated', 'jubilant', 'ebullient'];
+      return el('div', { class: 'dc-legend-wrap' }, [
+        el('div', { class: 'dc-legend-head' }, ['For “a word meaning happy”']),
+        el('div', { class: 'dc-legend' }, TIERS.map((t, i) => el('div', { class: 'dc-legend-row t' + i }, [
+          el('span', { class: 'dc-legend-creature' }, [t.creature]),
+          el('span', { class: 'dc-legend-name' }, [t.name]),
+          el('span', { class: 'dc-legend-ex' }, [ex[i] || '']),
+          el('span', { class: 'dc-legend-pts' }, ['+' + t.pts])
+        ])))
       ]);
     }
 
     function intro() {
-      body.innerHTML = '';
+      content.innerHTML = '';
+      after.innerHTML = '';
+      setDepth(total(results));
       const resuming = results.length > 0;
       const allIn = results.length >= prompts.length;
-      body.appendChild(el('div', { class: 'dc-intro' }, [
-        el('div', { class: 'dc-intro-rows' }, [
-          el('p', {}, [el('b', {}, ['5 prompts, 30 seconds each.']), ' Type any answer that fits.']),
-          el('p', {}, [el('b', {}, ['Rarer cuts deeper.']), ' “Happy” scores 10. “Jubilant” scores 85.']),
-          el('p', {}, [el('b', {}, ['Wrong or not on the list?']), ' No penalty. Keep trying until the clock runs out.'])
-        ]),
-        tierLegend(),
+      content.appendChild(el('div', { class: 'dc-intro' }, [
+        el('div', { class: 'dc-kicker' }, [practice ? 'Practice dive' : 'Today’s dive']),
+        el('h2', { class: 'dc-title' }, ['How deep can you go?']),
+        el('p', { class: 'dc-lede' }, ['Five prompts. Type any answer that fits. Everyday words keep you near the surface; SAT power words take you deep.']),
+        legend(),
+        el('p', { class: 'dc-fine' }, [easyMode
+          ? 'Your first dives are gentler: 45 seconds a prompt, easiest first. Wrong guesses cost nothing.'
+          : 'Easiest prompt first. Wrong guesses cost nothing. Keep trying until the clock runs out.']),
         el('div', { class: 'btn-row' }, [
           el('button', { class: 'btn', onclick: allIn ? finish : startRound }, [
-            allIn ? 'See my score →' : resuming ? 'Resume: prompt ' + (results.length + 1) + ' of ' + prompts.length : 'Start'
+            allIn ? 'See how deep you went →' : resuming ? 'Keep diving: prompt ' + (results.length + 1) + ' of ' + prompts.length : 'Dive in'
           ])
         ])
       ]));
@@ -299,21 +383,30 @@
 
     function startRound() {
       if (results.length >= prompts.length) return finish();
-      const p = prompts[results.length];
+      if (results.length === 0) saveWip();
+      const round = results.length;
+      const p = prompts[round];
       const map = indexPrompt(p);
-      let left = SECONDS;
+      const warmup = round === 0;
+      const seconds = easyMode ? 45 : warmup ? 40 : 30;
+      let left = seconds;
       let locked = false;
+      let rejects = 0;
 
-      body.innerHTML = '';
-      body.appendChild(meta());
-      const ring = timerRing();
-      body.appendChild(el('div', { class: 'dc-stage' }, [
+      content.innerHTML = '';
+      content.appendChild(meta());
+      const ring = timerRing(seconds);
+      content.appendChild(el('div', { class: 'dc-stage' }, [
         el('div', { class: 'dc-stage-text' }, [
-          el('div', { class: 'dc-family' }, [(FAMILY_LABEL[family(p)] || 'Prompt') + ' · ' + (results.length + 1) + ' of ' + prompts.length]),
+          el('div', { class: 'dc-family' }, [(warmup ? 'Warm-up · ' : '') + (FAMILY_LABEL[family(p)] || 'Prompt') + ' · ' + (round + 1) + ' of ' + prompts.length]),
           el('h2', { class: 'dc-prompt' }, [p.prompt])
         ]),
         ring.node
       ]));
+      const example = (easyMode || warmup)
+        ? el('p', { class: 'dc-example' }, ['Example: “' + p.tiers[0][0] + '” scores 10. Can you go deeper?'])
+        : null;
+      if (example) content.appendChild(example);
 
       const input = el('input', {
         class: 'dc-input', type: 'text', autocomplete: 'off', autocapitalize: 'off',
@@ -323,9 +416,9 @@
       const go = el('button', { class: 'btn dc-go', type: 'submit' }, ['Lock in']);
       const form = el('form', { class: 'dc-form', onsubmit: (e) => { e.preventDefault(); submit(input.value); } }, [input, go]);
       const feedback = el('div', { class: 'dc-feedback', 'aria-live': 'polite' });
-      body.appendChild(form);
-      body.appendChild(feedback);
-      timeouts.push(setTimeout(() => input.focus(), 30));
+      content.appendChild(form);
+      content.appendChild(feedback);
+      later(() => input.focus({ preventScroll: true }), 30);
 
       ring.set(left);
       interval = setInterval(() => {
@@ -342,6 +435,7 @@
         if (locked || !norm(val)) return;
         const hit = lookup(map, val);
         if (hit) { lockIn(hit, val); return; }
+        rejects++;
         const sug = suggest(map, val);
         feedback.innerHTML = '';
         input.classList.remove('shake');
@@ -352,6 +446,10 @@
           feedback.appendChild(el('button', {
             class: 'dc-suggest', type: 'button', onclick: () => lockIn(sug, sug.word)
           }, [sug.word.toUpperCase() + '?']));
+        } else if (rejects >= 2) {
+          // Never leave her stuck: any everyday word gets on the board.
+          const nudge = p.tiers[0][1] || p.tiers[0][0];
+          feedback.appendChild(el('span', {}, ['Stuck? Any everyday word counts, like “' + nudge + '.”']));
         } else {
           feedback.appendChild(el('span', {}, ['“' + val.trim() + '” isn’t on the list. Try another!']));
         }
@@ -362,21 +460,29 @@
         if (locked) return;
         locked = true;
         if (interval) { clearInterval(interval); interval = null; }
+        const before = total(results);
         const res = hit
           ? { id: p.id, input: typed, word: hit.word, tier: hit.tier }
           : { id: p.id, input: '', word: null, tier: -1 };
         results.push(res);
         store.recordSkill(p.skill, !!hit);
-        if (!practice) store.saveProgress('deepcut', { results }, day);
+        saveWip();
 
-        body.querySelector('.dc-meta').replaceWith(meta());
+        const now = total(results);
+        const newMeta = meta();
+        content.querySelector('.dc-meta').replaceWith(newMeta);
+        animateNumber(newMeta.querySelector('.dc-depth'), depthFor(before), depthFor(now), 1300, (m) => '▼ ' + fmtDepth(m));
+        setDepth(now);
         form.remove();
         feedback.remove();
+        if (example) example.remove();
+
         const card = reveal(p, res);
-        body.appendChild(card);
+        content.appendChild(card);
         const next = card.querySelector('.btn');
-        if (next) timeouts.push(setTimeout(() => next.focus(), 30));
-        if (hit && hit.tier === 4) SAT.util.confetti({ count: 70 });
+        if (next) later(() => next.focus({ preventScroll: true }), 30);
+        if (hit) swim(TIERS[hit.tier].creature, hit.tier >= 3);
+        if (hit && hit.tier === 4) bubbleBurst();
       }
     }
 
@@ -385,12 +491,14 @@
       const gloss = p.gloss || {};
       const badge = res.tier >= 0
         ? el('div', { class: 'dc-badge t' + res.tier }, [
+            el('span', { class: 'dc-badge-creature', 'aria-hidden': 'true' }, [TIERS[res.tier].creature]),
             el('span', { class: 'dc-badge-word' }, [res.word.toUpperCase()]),
             el('span', { class: 'dc-badge-tier' }, [TIERS[res.tier].name + ' · +' + TIERS[res.tier].pts])
           ])
         : el('div', { class: 'dc-badge miss' }, [
+            el('span', { class: 'dc-badge-creature', 'aria-hidden': 'true' }, [MISS]),
             el('span', { class: 'dc-badge-word' }, ['TIME!']),
-            el('span', { class: 'dc-badge-tier' }, ['+0'])
+            el('span', { class: 'dc-badge-tier' }, ['+0, but here’s what was down there'])
           ]);
       const last = results.length >= prompts.length;
       return el('div', { class: 'dc-reveal' }, [
@@ -404,7 +512,7 @@
           ]))
         ]) : null,
         el('div', { class: 'btn-row' }, [
-          el('button', { class: 'btn', onclick: last ? finish : startRound }, [last ? 'See my score →' : 'Next prompt →'])
+          el('button', { class: 'btn', onclick: last ? finish : startRound }, [last ? 'Surface and see your depth →' : 'Next prompt →'])
         ])
       ]);
     }
@@ -414,23 +522,32 @@
       if (finished) return;
       finished = true;
       const score = total(results);
-      const rank = rankFor(score);
-      if (!practice) store.completeDaily('deepcut', { results, score, rank: rank.name }, day);
+      if (!practice) store.completeDaily('deepcut', { ids: prompts.map((p) => p.id), results, score, rank: zoneFor(score).name }, day);
       store.recordDeepCut(score, results);
       summary(results, false);
     }
 
     function summary(res, revisit) {
-      body.innerHTML = '';
+      content.innerHTML = '';
+      after.innerHTML = '';
       const score = total(res);
-      const rank = rankFor(score);
-      const scoreEl = el('div', { class: 'dc-total' }, [revisit ? String(score) : '0']);
-      body.appendChild(el('div', { class: 'dc-summary' }, [
-        el('div', { class: 'dc-rank-name' }, [rank.name]),
-        scoreEl,
-        el('div', { class: 'dc-total-sub' }, ['points out of 500']),
-        rankLadder(score),
-        el('div', { class: 'share-grid' }, [emojiRow(res)])
+      const depth = depthFor(score);
+      const zone = zoneFor(score);
+      setDepth(score);
+      const depthBig = el('div', { class: 'dc-depth-big' }, [revisit ? fmtDepth(depth) : '0 m']);
+      content.appendChild(el('div', { class: 'dc-summary' }, [
+        el('div', { class: 'dc-kicker' }, [practice ? 'Practice dive complete' : 'Dive complete']),
+        el('div', { class: 'dc-rank-name' }, [zone.name]),
+        depthBig,
+        el('div', { class: 'dc-total-line' }, [el('span', { class: 'dc-total' }, [String(score)]), ' points · ' + zone.note]),
+        el('div', { class: 'dc-zones' }, ZONES.map((z) => el('div', {
+          class: 'dc-zone' + (score >= z.min ? ' reached' : '') + (z === zone ? ' here' : '')
+        }, [
+          el('span', { class: 'dc-zone-mark' }, [z === zone ? '🤿' : score >= z.min ? '●' : '○']),
+          el('span', { class: 'dc-zone-name' }, [z.name]),
+          el('span', { class: 'dc-zone-depth' }, [fmtDepth(depthFor(z.min))])
+        ]))),
+        el('div', { class: 'dc-creatures', 'aria-label': 'Your five answers as sea creatures' }, [creatureRow(res)])
       ]));
 
       const recap = el('div', { class: 'dc-recap' });
@@ -442,27 +559,27 @@
           el('div', { class: 'dc-recap-prompt' }, [p.prompt]),
           el('div', { class: 'dc-recap-ans' }, [
             el('span', { class: 'dc-chip ' + (r.tier >= 0 ? 't' + r.tier : 'miss') }, [
-              r.tier >= 0 ? r.word + ' · ' + TIERS[r.tier].pts : 'no answer'
+              r.tier >= 0 ? TIERS[r.tier].creature + ' ' + r.word + ' · ' + TIERS[r.tier].pts : MISS + ' no answer'
             ]),
             better.length ? el('span', { class: 'dc-recap-best' }, ['Power words: ' + better.map((b) => b.word).join(', ')]) : null
           ])
         ]));
       });
-      body.appendChild(recap);
+      after.appendChild(recap);
 
       const num = dayIndex() + 1;
-      body.appendChild(el('div', { class: 'btn-row' }, [
+      after.appendChild(el('div', { class: 'btn-row' }, [
         practice ? null : el('button', {
           class: 'btn',
-          onclick: () => share('SAT Daily Deep Cut #' + num + ': ' + score + ' pts, ' + rank.name, emojiRow(res))
+          onclick: () => share('SAT Daily Deep Cut #' + num + ' 🌊 ' + fmtDepth(depth) + ', ' + zone.name, creatureRow(res))
         }, ['Share']),
-        el('button', { class: 'btn secondary', onclick: () => SAT.router.navigate('/deepcut/practice') }, ['Practice round']),
+        el('button', { class: 'btn secondary', onclick: () => SAT.router.navigate('/deepcut/practice') }, ['Practice dive']),
         el('button', { class: 'btn secondary', onclick: () => SAT.router.navigate('/') }, ['Home'])
       ]));
 
       if (!revisit) {
-        SAT.util.countUp(scoreEl, score, 900);
-        if (score >= 350) timeouts.push(setTimeout(() => SAT.util.confetti(), 500));
+        animateNumber(depthBig, 0, depth, 1500, fmtDepth);
+        if (score >= 350) later(bubbleBurst, 400);
       }
     }
 
@@ -471,7 +588,10 @@
     return cleanup;
   }
 
-  SAT.deepCut = { norm, variants, lookup, indexPrompt, suggest, dailyPrompts, rankFor, TIERS };
+  SAT.deepCut = {
+    norm, variants, lookup, indexPrompt, suggest, dailyPrompts, difficulty,
+    depthFor, zoneFor, fmtDepth, rankFor: zoneFor, TIERS
+  };
   SAT.router.register('/deepcut', (view) => render(view, false));
   SAT.router.register('/deepcut/practice', (view) => render(view, true));
 })();

@@ -10,9 +10,9 @@
     { key: 'mini', route: '/mini', cls: 'mini', icon: '🔵', name: 'The Mini',
       desc: '5 SAT questions picked for you: focus, weak spots, something new.',
       result: (r) => r.correct + '/' + r.total + ' in ' + Math.floor(r.seconds / 60) + ':' + String(r.seconds % 60).padStart(2, '0') },
-    { key: 'deepcut', route: '/deepcut', cls: 'deep', icon: '💎', name: 'Deep Cut',
-      desc: 'Name the rarest right answer. Everyday words score 10; SAT power-words score 100.',
-      result: (r) => r.score + ' pts · ' + r.rank },
+    { key: 'deepcut', route: '/deepcut', cls: 'deep', icon: '🤿', name: 'Deep Cut',
+      desc: 'A word dive: everyday answers keep you near the surface; SAT power words take you deep.',
+      result: (r) => (SAT.deepCut ? SAT.deepCut.fmtDepth(SAT.deepCut.depthFor(r.score)) : r.score + ' pts') + ' · ' + r.rank },
     { key: 'vocab', route: '/vocab', cls: 'vocab', icon: '🟩', name: 'Vocab',
       desc: 'Guess the SAT word from its definition. Wordle rules, test-day payoff.',
       result: (r) => (r.won ? 'Solved in ' + r.guesses.length + '/6' : 'Revealed — see the word') },
@@ -282,7 +282,7 @@
     if (g.mini.played) lines.push('🔵 Mini: ' + g.mini.played + ' quizzes, ' + Math.round((g.mini.correct / Math.max(g.mini.total, 1)) * 100) + '% accuracy' + (g.mini.bestTime !== null ? ', best perfect ' + SAT.quizEngine.fmtTime(g.mini.bestTime) : ''));
     if (g.vocab.played) lines.push('🟩 Vocab: ' + g.vocab.played + ' played, ' + Math.round((g.vocab.won / g.vocab.played) * 100) + '% solved');
     if (g.editor.played) lines.push('✏️ Editor: best ' + g.editor.best + ' fixes, avg ' + (g.editor.totalScore / g.editor.played).toFixed(1));
-    if (g.deepcut.played) lines.push('💎 Deep Cut: best ' + g.deepcut.best + ' pts, avg ' + Math.round(g.deepcut.totalScore / g.deepcut.played) + ', ' + g.deepcut.tiers[4] + ' answers in the 800 Club');
+    if (g.deepcut.played) lines.push('🤿 Deep Cut: deepest dive ' + SAT.deepCut.fmtDepth(SAT.deepCut.depthFor(g.deepcut.best)) + ' (' + g.deepcut.best + ' pts), ' + g.deepcut.tiers[4] + ' 🐋 answers');
     if (g.conn.played) lines.push('🟪 Connections: ' + g.conn.played + ' played, ' + Math.round((g.conn.won / g.conn.played) * 100) + '% solved');
     if (g.sprint.played) lines.push('⚡ Sprint: best ' + g.sprint.best + ', avg ' + (g.sprint.totalScore / g.sprint.played).toFixed(1));
     const cb = store.comebackStats();
