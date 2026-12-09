@@ -157,6 +157,7 @@
       over = true;
       store.recordVocab(won, guesses.length);
       store.recordSkill('craft-wic', won);
+      SAT.util.award(won ? 20 + (6 - guesses.length) * 4 : 8, board);
       if (!practice) {
         store.completeDaily('vocab', { won, guesses }, day);
       }
@@ -167,7 +168,7 @@
       const num = dayIndex() + 1;
       const scoreLabel = won ? guesses.length + '/6' : 'X/6';
       modal(el('div', {}, [
-        el('h2', {}, [won ? (guesses.length <= 2 ? 'Genius!' : guesses.length <= 4 ? 'Nailed it!' : 'Phew!') : 'The word was…']),
+        el('h2', {}, [won ? (guesses.length <= 2 ? 'Genius!' : guesses.length <= 4 ? 'Nailed it!' : 'Phew!') : 'So close! The word was…']),
         el('div', { class: 'result-word' }, [answer]),
         el('p', { class: 'result-def' }, [entry.pos + ' — ' + entry.def]),
         el('p', { class: 'result-def' }, ['“' + entry.ex.replace('___', answer.toLowerCase()) + '”']),

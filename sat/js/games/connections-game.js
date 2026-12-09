@@ -197,6 +197,7 @@
       gameWon = won;
       selected = [];
       store.recordConn(won, mistakes);
+      SAT.util.award(won ? Math.max(10, 25 - mistakes * 3) : 10, grid);
       if (!won) {
         // Reveal the missing groups one by one, easiest first.
         const missing = puzzle.groups.map((_, gi) => gi).filter((gi) => !solved.includes(gi));
@@ -219,11 +220,16 @@
       return history.map((guess) => guess.map((g) => COLORS[g]).join('')).join('\n');
     }
 
+    // Groups she solved herself (not the ones revealed after the last miss).
+    function found() { return history.filter((g) => g.every((x) => x === g[0])).length; }
+
     function showResult(won) {
       const num = dayIndex() + 1;
       modal(el('div', {}, [
-        el('h2', {}, [won ? (mistakes === 0 ? 'Perfect!' : 'Solved it!') : 'Next time!']),
-        el('p', { class: 'sub' }, [won ? 'You found all four groups with ' + mistakes + ' mistake' + (mistakes === 1 ? '' : 's') + '.' : 'You ran out of guesses — the groups are revealed on the board.']),
+        el('h2', {}, [won ? (mistakes === 0 ? 'Perfect! 🌟' : 'Solved it!') : 'So close!']),
+        el('p', { class: 'sub' }, [won
+          ? 'You found all four groups with ' + mistakes + ' mistake' + (mistakes === 1 ? '' : 's') + '.'
+          : 'You found ' + found() + ' of 4 groups. The purple ones are meant to be devious. Tomorrow’s puzzle is waiting.']),
         el('div', { class: 'share-grid' }, [emojiGrid()]),
         el('div', { class: 'btn-row' }, [
           practice ? null : el('button', {

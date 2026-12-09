@@ -114,6 +114,7 @@
           const comeback = practice ? [] : curriculum.dueComebacks(1, ex);
           const questions = shuffle(curriculum.questionsFor(skillId, DRILL_LEN, ex)).concat(comeback);
           activeTeardown = SAT.quizEngine.run(body, questions, {
+            showTimer: false, // a lesson, not a race
             onDone(rec) {
               store.recordDrill(rec.correct, rec.total);
               if (!practice) store.completeDaily('drill', { correct: rec.correct, total: rec.total, skill: skillId }, day);
@@ -160,9 +161,9 @@
     const bonus = !practice && SAT.dailyPlan ? SAT.dailyPlan.bonus() : null;
     const bonusOpen = bonus && !store.dailyRecord(bonus.key);
     modal(el('div', {}, [
-      el('h2', {}, [rec.correct === rec.total ? 'Skill sharpened!' : 'Progress made']),
+      el('h2', {}, [rec.correct === rec.total ? 'Skill sharpened! ✨' : rec.correct >= rec.total / 2 ? 'Nice work!' : 'Good practice!']),
       el('div', { class: 'big-score' }, [rec.correct + '/' + rec.total]),
-      el('p', { class: 'sub' }, [SK.name(skillId) + ' — mastery: ' + store.mastery(skillId)]),
+      el('p', { class: 'sub' }, ['You’re building: ' + SK.name(skillId) + (rec.xp ? ' · +' + rec.xp + ' XP' : '')]),
       el('div', { class: 'share-grid' }, [rec.marks.map((m) => (m ? '✅' : '❌')).join('')]),
       bonusOpen ? el('p', { class: 'sub' }, ['One more quick step and today is done:']) : null,
       el('div', { class: 'btn-row' }, [

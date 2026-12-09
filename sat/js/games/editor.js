@@ -104,6 +104,7 @@
         // read best BEFORE recording, fresh each run ("Go again" reuses this render)
         const prevBest = store.raw().games.editor.best;
         store.recordEditor(score);
+        SAT.util.award(score * 3 + 5, body);
         if (!practice) {
           const prev = store.dailyRecord('editor', day);
           if (!prev || score > prev.score) store.completeDaily('editor', { score }, day);

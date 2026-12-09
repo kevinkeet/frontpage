@@ -34,7 +34,7 @@
     });
   }
 
-  // opts: { onDone(result), markSeen: bool }
+  // opts: { onDone(result), markSeen: bool, showTimer: bool (default true) }
   // Returns a teardown function (clears the timer).
   function run(container, questions, opts) {
     opts = opts || {};
@@ -50,7 +50,8 @@
     const dots = el('div', { class: 'progress-dots' });
     const timerEl = el('span', { class: 'quiz-timer' }, ['0:00']);
     meta.appendChild(dots);
-    meta.appendChild(timerEl);
+    if (opts.showTimer !== false) meta.appendChild(timerEl);
+    let xpEarned = 0;
     const qWrap = el('div');
     container.appendChild(meta);
     container.appendChild(qWrap);
@@ -147,16 +148,25 @@
       store.recordSkill(q.skill, correct);
       const key = SAT.util.qKey(q);
       if (opts.markSeen !== false) store.markSeen(key);
+      // Every answer earns XP; right answers (and cleared comebacks) earn more.
+      const xp = correct ? (q.comeback ? 15 : 10) : 4;
+      xpEarned += xp;
       if (correct) store.clearComeback(key);
       else store.scheduleComeback(key);
       drawDots();
 
-      qWrap.appendChild(el('div', { class: 'explain' }, [
-        el('b', { class: correct ? 'good' : 'bad' }, [correct ? 'Correct. ' : 'Not quite. ']),
+      const box = el('div', { class: 'explain ' + (correct ? 'is-right' : 'is-wrong') }, [
+        el('b', { class: correct ? 'good' : 'bad' }, [(correct ? SAT.util.cheer() : SAT.util.nudge()) + ' ']),
         typedAnswer !== null && !correct ? el('b', {}, ['Answer: ' + typedAnswer + '. ']) : null,
         q.exp,
-        !correct ? el('div', { class: 'comeback-note' }, ['🔁 This one will come back in a couple of days.']) : null
-      ]));
+        !correct ? el('div', { class: 'comeback-note' }, ['🔁 You’ll get another shot at this one in a couple of days.']) : null
+      ]);
+      qWrap.appendChild(box);
+      // On a phone the explanation often lands below the fold; bring it up.
+      setTimeout(() => {
+        (qWrap.querySelector('.btn-row') || box).scrollIntoView({ block: 'nearest', behavior: SAT.util.reducedMotion() ? 'auto' : 'smooth' });
+        SAT.util.award(xp, box);
+      }, 60);
       const nextBtn = el('button', { class: 'btn', onclick: next }, [idx === total - 1 ? 'Finish' : 'Next']);
       qWrap.appendChild(el('div', { class: 'btn-row' }, [nextBtn]));
       if (q.type === 'spr') setTimeout(() => nextBtn.focus(), 30);
@@ -169,7 +179,7 @@
       clearInterval(timer);
       seconds = Math.floor((Date.now() - startAt) / 1000);
       const correct = marks.filter(Boolean).length;
-      if (opts.onDone) opts.onDone({ correct, total, seconds, marks });
+      if (opts.onDone) opts.onDone({ correct, total, seconds, marks, xp: xpEarned });
     }
 
     drawQuestion();

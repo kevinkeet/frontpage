@@ -40,6 +40,86 @@
   // Used by the Focus result modal to offer "Continue: <bonus> →".
   SAT.dailyPlan = { bonus: bonusGame };
 
+  const PLAN_BONUS = 50;
+  const baseComplete = store.completeDaily.bind(store);
+  store.completeDaily = function (game, result, day) {
+    baseComplete(game, result, day);
+    const d = day || SAT.util.todayStr();
+    if (d !== SAT.util.todayStr() || store.planFlag(d, 'bonus')) return;
+    if (store.dailyRecord('drill', d) && store.dailyRecord(bonusGame().key, d)) {
+      store.setPlanFlag(d, 'bonus');
+      setTimeout(() => SAT.util.award(PLAN_BONUS), 900);
+    }
+  };
+
+  function greetingLine() {
+    const h = new Date().getHours();
+    const part = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const name = store.name();
+    return part + (name ? ', ' + name : '') + (h < 5 ? '? 🌙' : ' 👋');
+  }
+
+  // One warm line a day; never a guilt trip.
+  const PEP = [
+    'Five minutes today beats an hour on Sunday.',
+    'Every question you miss comes back as a second chance.',
+    'Small steps, big score.',
+    'Your brain literally gets stronger every time you do this.',
+    'Nobody aces these on day one. That’s the point.',
+    'Short and steady wins this one.',
+    'Wrong answers are just future right answers.',
+    'Today’s lesson takes about a minute. You’ve got this.',
+    'Future you on test day says thanks.',
+    'Curiosity counts. Guesses count. Showing up counts.',
+    'Pick a game, any game. Then pick the lesson.',
+    'The SAT rewards practice, not genius. Practice is easy.'
+  ];
+  function pepLine() {
+    const i = ((dayIndex() % PEP.length) + PEP.length) % PEP.length;
+    return PEP[i];
+  }
+
+  function levelCard() {
+    const L = store.level();
+    const span = L.next ? L.next - L.floor : 1;
+    const pct = L.next ? Math.round(((L.xp - L.floor) / span) * 100) : 100;
+    return el('div', { class: 'level-card' }, [
+      el('span', { class: 'level-badge', 'aria-hidden': 'true' }, [String(L.level)]),
+      el('div', { class: 'level-body' }, [
+        el('div', { class: 'level-top' }, [
+          el('b', {}, ['Level ' + L.level + ' · ' + L.name]),
+          el('span', { class: 'level-xp' }, [store.xpToday() ? '+' + store.xpToday() + ' XP today' : L.xp + ' XP'])
+        ]),
+        el('div', { class: 'level-track', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) }, [
+          el('div', { class: 'level-fill', style: 'width:' + pct + '%' })
+        ]),
+        el('div', { class: 'level-next' }, [L.next ? (L.next - L.xp) + ' XP to ' + L.nextName : 'Top level reached. Legendary.'])
+      ])
+    ]);
+  }
+
+  function streakLabel(streak) {
+    const shields = store.shields();
+    if (!streak) return '🔥 Start a streak today';
+    return '🔥 ' + streak + '-day streak' + (shields ? ' · ' + '🛡️'.repeat(shields) : '');
+  }
+
+  // Finishing both steps: confetti, streak, XP. Shown once per day.
+  function celebrate(day) {
+    store.setPlanFlag(day, 'celebrated');
+    const streak = store.streak();
+    const close = SAT.util.modal(el('div', { class: 'celebrate' }, [
+      el('div', { class: 'celebrate-flame', 'aria-hidden': 'true' }, ['🔥']),
+      el('h2', {}, ['Day complete!']),
+      el('p', { class: 'celebrate-streak' }, [streak === 1 ? 'Day 1 of your streak. Every streak starts here.' : streak + ' days in a row. Keep it going!']),
+      el('p', { class: 'sub' }, ['+' + store.xpToday() + ' XP today, including a +' + PLAN_BONUS + ' bonus for finishing your plan.']),
+      store.shieldEarnedToday() ? el('p', { class: 'celebrate-shield' }, ['🛡️ You earned a streak shield! If you ever miss a day, it saves your streak.']) : null,
+      levelCard(),
+      el('div', { class: 'btn-row' }, [el('button', { class: 'btn', onclick: () => close() }, ['Awesome'])])
+    ]));
+    setTimeout(() => SAT.util.confetti({ count: 180 }), 150);
+  }
+
   function isStandalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   }
@@ -62,6 +142,10 @@
 
   function welcomeCard() {
     const date = testDateInput();
+    const nameIn = el('input', {
+      type: 'text', class: 'date-input name-input', maxlength: '24', autocomplete: 'given-name',
+      placeholder: 'Your first name', 'aria-label': 'Your first name'
+    });
     return el('div', { class: 'welcome-card' }, [
       el('h2', {}, ['Hi! Here’s how this works 👋']),
       el('ul', { class: 'welcome-points' }, [
@@ -69,12 +153,15 @@
         el('li', {}, ['Questions you miss come back a few days later until they stick.']),
         el('li', {}, ['Your progress saves on this device. No account needed.'])
       ]),
+      el('label', { class: 'welcome-label' }, ['What should we call you? ', el('span', { class: 'muted' }, ['(optional)'])]),
+      nameIn,
       el('label', { class: 'welcome-label' }, ['When’s your SAT? ', el('span', { class: 'muted' }, ['(optional)'])]),
       date,
       el('div', { class: 'btn-row' }, [
         el('button', {
           class: 'btn', onclick: () => {
             if (date.value) store.setTestDate(date.value);
+            if (nameIn.value.trim()) store.setName(nameIn.value);
             store.setWelcomed();
             SAT.router.navigate('/');
           }
@@ -153,7 +240,7 @@
   function gameTile(g, opts) {
     const rec = store.dailyRecord(g.key);
     return el('button', {
-      class: 'gt gt-' + g.key + (opts.wide ? ' wide' : '') + (rec ? ' done' : ''),
+      class: 'gt gt-' + g.key + (opts.wide ? ' wide' : '') + (rec ? ' done' : '') + (opts.next ? ' next' : ''),
       onclick: () => SAT.router.navigate(g.route)
     }, [
       el('div', { class: 'gt-art', 'aria-hidden': 'true', html: TILE_ART[g.key] || '' }),
@@ -187,15 +274,23 @@
 
     view.appendChild(el('p', { class: 'home-date' }, [dateLabel + ' · ' + countdownLabel()]));
     view.appendChild(el('h1', { class: 'home-greeting' }, [
-      doneSteps === steps.length ? 'Done for today! 🎉' : 'Today’s plan'
+      doneSteps === steps.length ? 'Done for today! 🎉' : greetingLine()
+    ]));
+    view.appendChild(el('p', { class: 'home-pep' }, [
+      doneSteps === steps.length ? 'Your streak is safe. Anything else today is pure bonus.' : pepLine()
     ]));
     view.appendChild(el('div', { class: 'home-status' }, [
-      el('div', { class: 'streak-chip' }, [
-        '🔥 ' + streak + '-day streak',
-        doneSteps < steps.length ? ' · ~5 min' : ' · see you tomorrow'
-      ]),
+      el('div', { class: 'streak-chip' + (streak ? ' lit' : '') }, [streakLabel(streak)]),
       weekStrip()
     ]));
+    if (store.shieldUsedToday()) {
+      view.appendChild(el('p', { class: 'shield-note' }, ['🛡️ A streak shield covered the day you missed. Your streak is still alive!']));
+    }
+    view.appendChild(levelCard());
+    const today = SAT.util.todayStr();
+    if (store.planFlag(today, 'bonus') && !store.planFlag(today, 'celebrated')) {
+      setTimeout(() => celebrate(today), 250);
+    }
 
     const due = store.dueComebackKeys().length;
     if (due && doneSteps < steps.length) {
@@ -215,11 +310,13 @@
     const grid = el('div', { class: 'game-tiles' });
     grid.appendChild(gameTile(focusG, {
       wide: true,
+      next: !recs[0],
       badge: recs[0] ? 'Step 1 · Done' : 'Step 1 · Today’s lesson',
       title: 'Focus: ' + SK.name(focusId)
     }));
     grid.appendChild(gameTile(bonusG, {
       wide: true,
+      next: !!recs[0] && !recs[1],
       badge: recs[1] ? 'Step 2 · Done' : 'Step 2 · Today’s game'
     }));
     const rest = GAMES.filter((g) => steps.indexOf(g) === -1);
@@ -261,6 +358,7 @@
     const solid = SK.all.filter((id) => store.mastery(id) === 'solid').length;
 
     view.appendChild(el('h1', { class: 'page-title' }, ['My syllabus']));
+    view.appendChild(levelCard());
     view.appendChild(el('p', { class: 'page-sub' }, ['Every skill the Digital SAT tests, and where you stand. Goal: all 30 mastered.']));
 
     view.appendChild(el('div', { class: 'stat-hero' }, [
@@ -268,7 +366,7 @@
       store.daysToTest() !== null && store.daysToTest() >= 0
         ? el('div', { class: 'stat-box' }, [el('div', { class: 'num' }, [String(store.daysToTest())]), el('div', { class: 'lbl' }, ['Days to the SAT'])])
         : el('div', { class: 'stat-box' }, [el('div', { class: 'num' }, ['Day ' + store.planDay()]), el('div', { class: 'lbl' }, ['Days in'])]),
-      el('div', { class: 'stat-box' }, [el('div', { class: 'num' }, [mastered + '/' + SK.all.length]), el('div', { class: 'lbl' }, ['Skills mastered'])])
+      el('div', { class: 'stat-box' }, [el('div', { class: 'num' }, [SK.all.filter((id) => store.skill(id).t > 0).length + '/' + SK.all.length]), el('div', { class: 'lbl' }, ['Skills started'])])
     ]));
 
     // coverage progress bar

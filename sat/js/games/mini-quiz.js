@@ -87,13 +87,16 @@
     return rec.marks.map((m) => (m ? '✅' : '❌')).join('') + '  ⏱ ' + SAT.quizEngine.fmtTime(rec.seconds);
   }
 
+  const MINI_TITLES = ['Tough set, great practice', 'Good practice!', 'Good practice!', 'Solid work!', 'So close to perfect!', 'Perfect Mini! 🌟'];
+
   function showResult(rec, practice) {
     const num = dayIndex() + 1;
     const perfect = rec.correct === rec.total;
     modal(el('div', {}, [
-      el('h2', {}, [perfect ? 'Perfect Mini!' : rec.correct >= 3 ? 'Nice work!' : 'Keep at it!']),
+      el('h2', {}, [MINI_TITLES[Math.min(rec.correct, 5)]]),
       el('div', { class: 'big-score' }, [rec.correct + '/' + rec.total]),
-      el('p', { class: 'sub' }, ['Time: ' + SAT.quizEngine.fmtTime(rec.seconds)]),
+      el('p', { class: 'sub' }, ['Time: ' + SAT.quizEngine.fmtTime(rec.seconds) + (rec.xp ? ' · +' + rec.xp + ' XP' : '')]),
+      el('p', { class: 'encourage' }, [perfect ? 'Every single one. Seriously impressive.' : 'Each one you missed comes back in two days for another shot.']),
       el('div', { class: 'share-grid' }, [rec.marks.map((m) => (m ? '✅' : '❌')).join('')]),
       el('div', { class: 'btn-row' }, [
         practice ? null : el('button', {

@@ -59,6 +59,8 @@
       seenQ: [],  // hashes of served bank questions (avoid repeats)
       comebacks: {}, // missed question key -> { due: dayIndex, n: times missed }
       comebacksCleared: 0,
+      xp: { total: 0, byDay: {} }, // effort-based points: every answer earns some
+      planFlags: {}, // dateStr -> { bonus: true, celebrated: true }
       // startDay: dayIndex of first play. testDate: 'yyyy-mm-dd' or null.
       plan: { startDay: null, testDate: null, welcomed: false }
     };
@@ -70,6 +72,12 @@
     if (raw) {
       const parsed = JSON.parse(raw);
       state = Object.assign(blankStats(), parsed);
+      // Saves from before XP existed: credit past work so she doesn't restart at level 1.
+      if (!parsed.xp) {
+        let seed = 0;
+        Object.values(parsed.skills || {}).forEach((s) => { seed += (s.c || 0) * 10 + ((s.t || 0) - (s.c || 0)) * 4; });
+        state.xp = { total: seed, byDay: {} };
+      }
       // Deep-merge one level so saves written before a field existed
       // (e.g. vocab.dist, sprint.totalScore) still get their defaults.
       const blankGames = blankStats().games;
@@ -84,14 +92,50 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full/blocked */ }
   }
 
+  function daysAgoStr(n) {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return todayStr(d);
+  }
+
+  // Every 7 days in a row earns a streak shield (max 2). Missing a single day
+  // spends a shield instead of resetting the streak to zero.
   function touchStreak() {
     const today = todayStr();
     const s = state.streak;
     if (s.lastDay === today) return;
-    const y = new Date();
-    y.setDate(y.getDate() - 1);
-    s.count = s.lastDay === todayStr(y) ? s.count + 1 : 1;
+    s.shields = s.shields || 0;
+    if (s.lastDay === daysAgoStr(1)) {
+      s.count++;
+    } else if (s.lastDay === daysAgoStr(2) && s.shields > 0) {
+      s.shields--;
+      s.count++;
+      s.shieldUsedOn = today;
+    } else {
+      s.count = 1;
+    }
     s.lastDay = today;
+    if (s.count % 7 === 0 && s.shields < 2) {
+      s.shields++;
+      s.shieldEarnedOn = today;
+    }
+  }
+
+  // Levels come fast at first (a hook), then settle to roughly one a week.
+  const LEVELS = [
+    [0, 'Curious Mind'], [100, 'Warming Up'], [250, 'On a Roll'], [450, 'Quick Study'],
+    [700, 'Sharp Thinker'], [1000, 'Word Nerd'], [1400, 'Problem Solver'], [1900, 'Bookworm'],
+    [2500, 'Brainiac'], [3200, 'Scholar'], [4000, 'Mastermind'], [5000, 'Valedictorian'],
+    [6200, 'Genius'], [7600, 'Legend'], [9200, 'Test-Day Ready'], [11000, '1600 Club']
+  ];
+  function levelInfo(xp) {
+    let i = 0;
+    LEVELS.forEach((l, k) => { if (xp >= l[0]) i = k; });
+    const next = LEVELS[i + 1];
+    return {
+      level: i + 1, name: LEVELS[i][1], xp, floor: LEVELS[i][0],
+      next: next ? next[0] : null, nextName: next ? next[1] : null
+    };
   }
 
   const store = {
@@ -267,11 +311,37 @@
     streak() {
       const s = state.streak;
       if (!s.lastDay) return 0;
-      // A streak is "alive" if the last play was today or yesterday.
-      const y = new Date();
-      y.setDate(y.getDate() - 1);
-      return (s.lastDay === todayStr() || s.lastDay === todayStr(y)) ? s.count : 0;
+      // Alive if she played today or yesterday, or two days ago with a shield
+      // ready to cover the gap when she plays today.
+      if (s.lastDay === todayStr() || s.lastDay === daysAgoStr(1)) return s.count;
+      if (s.lastDay === daysAgoStr(2) && (s.shields || 0) > 0) return s.count;
+      return 0;
     },
+    shields() { return state.streak.shields || 0; },
+    shieldUsedToday() { return state.streak.shieldUsedOn === todayStr(); },
+    shieldEarnedToday() { return state.streak.shieldEarnedOn === todayStr(); },
+
+    // ---- XP and levels ----
+    addXp(n) {
+      const before = levelInfo(state.xp.total).level;
+      state.xp.total += n;
+      const t = todayStr();
+      state.xp.byDay[t] = (state.xp.byDay[t] || 0) + n;
+      save();
+      const after = levelInfo(state.xp.total);
+      return after.level > before ? after : null;
+    },
+    level() { return levelInfo(state.xp.total); },
+    xpToday() { return state.xp.byDay[todayStr()] || 0; },
+
+    planFlag(day, key) { return !!(state.planFlags[day] && state.planFlags[day][key]); },
+    setPlanFlag(day, key) {
+      state.planFlags[day] = state.planFlags[day] || {};
+      state.planFlags[day][key] = true;
+      save();
+    },
+    name() { return state.plan.name || ''; },
+    setName(n) { state.plan.name = String(n || '').trim().slice(0, 24); save(); },
 
     reset() {
       state = blankStats();
@@ -497,6 +567,44 @@
     requestAnimationFrame(step);
   }
 
+  // ---------- Rewards ----------
+  // "+10 XP" floats up from where she just answered.
+  function xpFloat(n, anchor) {
+    if (!document.body) return;
+    const f = el('div', { class: 'xp-float', 'aria-hidden': 'true' }, ['+' + n + ' XP']);
+    const r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+    f.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + 'px';
+    f.style.top = (r ? Math.max(70, r.top) : window.innerHeight * 0.4) + 'px';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1300);
+  }
+
+  function levelUp(info) {
+    const root = document.getElementById('toast-root');
+    if (!root) return;
+    const banner = el('div', { class: 'levelup', role: 'status' }, [
+      el('span', { class: 'levelup-badge' }, [String(info.level)]),
+      el('span', {}, [el('b', {}, ['Level up! ']), info.name])
+    ]);
+    root.appendChild(banner);
+    confetti({ count: 120 });
+    setTimeout(() => banner.remove(), 3200);
+  }
+
+  // Give XP, float it near `anchor`, and celebrate a new level.
+  function award(n, anchor) {
+    if (!n) return;
+    const up = store.addXp(n);
+    xpFloat(n, anchor);
+    if (up) setTimeout(() => levelUp(up), 500);
+  }
+
+  // Encouraging lines for right and wrong answers. Wrong is never a dead end.
+  const CHEERS = ['Nailed it!', 'Yes!', 'Exactly.', 'Sharp!', 'You got it.', 'Correct!', 'Big brain.'];
+  const NUDGES = ['Close one! Here’s the trick:', 'Good try. Here’s the key:', 'Tricky one!', 'Almost.', 'This one fools lots of people.'];
+  function cheer() { return CHEERS[Math.floor(Math.random() * CHEERS.length)]; }
+  function nudge() { return NUDGES[Math.floor(Math.random() * NUDGES.length)]; }
+
   // ---------- Router ----------
   const routes = {};
   let teardown = null;
@@ -528,7 +636,10 @@
     render();
   });
 
-  SAT.util = { todayStr, dayIndex, seededRng, shuffle, el, toast, modal, share, qHash, qKey, confetti, countUp, reducedMotion };
+  SAT.util = {
+    todayStr, dayIndex, seededRng, shuffle, el, toast, modal, share, qHash, qKey,
+    confetti, countUp, reducedMotion, award, xpFloat, levelUp, cheer, nudge
+  };
   SAT.store = store;
   SAT.curriculum = curriculum;
   SAT.router = { register, navigate };

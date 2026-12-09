@@ -225,6 +225,7 @@
         // read best BEFORE recording, fresh each run ("Go again" reuses this render)
         const prevBest = store.raw().games.sprint.best;
         store.recordSprint(score);
+        SAT.util.award(score * 2 + 5, body);
         if (!practice) {
           const prev = store.dailyRecord('sprint', day);
           // keep the best score of the day as the daily record

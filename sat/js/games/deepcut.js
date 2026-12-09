@@ -481,6 +481,7 @@
         content.appendChild(card);
         const next = card.querySelector('.btn');
         if (next) later(() => next.focus({ preventScroll: true }), 30);
+        SAT.util.award(hit ? 5 + hit.tier * 2 : 2, card.querySelector('.dc-badge'));
         if (hit) swim(TIERS[hit.tier].creature, hit.tier >= 3);
         if (hit && hit.tier === 4) bubbleBurst();
       }
@@ -540,6 +541,7 @@
         el('div', { class: 'dc-rank-name' }, [zone.name]),
         depthBig,
         el('div', { class: 'dc-total-line' }, [el('span', { class: 'dc-total' }, [String(score)]), ' points · ' + zone.note]),
+        el('div', { class: 'dc-xp-line' }, ['+' + res.reduce((s, r) => s + (r.tier >= 0 ? 5 + r.tier * 2 : 2), 0) + ' XP']),
         el('div', { class: 'dc-zones' }, ZONES.map((z) => el('div', {
           class: 'dc-zone' + (score >= z.min ? ' reached' : '') + (z === zone ? ' here' : '')
         }, [
