@@ -6,6 +6,16 @@
   const COLORS = ['🟨', '🟩', '🟦', '🟪'];
   const MAX_MISTAKES = 4;
 
+  // Long words shrink instead of breaking mid-word ("CLAMOROU / S").
+  function sizeClass(item) {
+    const longest = Math.max(...item.split(/[\s-]+/).map((w) => w.length));
+    if (longest >= 13) return ' xxlong';
+    if (longest >= 12) return ' xlong';
+    if (longest >= 10) return ' long';
+    if (longest >= 8) return ' mid';
+    return '';
+  }
+
   function dailyIdx() { return ((dayIndex() % PUZZLES.length) + PUZZLES.length) % PUZZLES.length; }
 
   function render(view, practice) {
@@ -25,6 +35,9 @@
     let selected = [];
     let over = false;
     let gameWon = false;
+    let busy = false;        // true while the submit animation plays
+    let guessed = [];        // sorted item-sets already tried (NYT: "Already guessed!")
+    const timeouts = [];
 
     const done = !practice && store.dailyRecord('conn', day);
     if (done) {
@@ -39,6 +52,7 @@
         solved = (wip.solved || []).slice();
         mistakes = wip.mistakes || 0;
         history = (wip.history || []).slice();
+        guessed = (wip.guessed || []).slice();
       }
     }
 
@@ -52,7 +66,7 @@
       el('h1', { class: 'page-title' }, ['Connections']),
       practice ? el('span', { class: 'practice-tag' }, ['Practice']) : null
     ]));
-    view.appendChild(el('p', { class: 'page-sub' }, ['Find four groups of four. Categories mix SAT math and reading/writing.']));
+    view.appendChild(el('p', { class: 'page-sub' }, ['Find four groups of four. Watch for red herrings — purple is always a trick.']));
 
     const solvedWrap = el('div');
     const grid = el('div', { class: 'conn-grid' });
@@ -63,11 +77,12 @@
     view.appendChild(mistakeRow);
     view.appendChild(controls);
 
-    function drawSolved() {
+    function drawSolved(animateLast) {
       solvedWrap.innerHTML = '';
-      solved.forEach((gi) => {
+      solved.forEach((gi, i) => {
         const g = puzzle.groups[gi];
-        solvedWrap.appendChild(el('div', { class: 'solved-group c' + gi }, [
+        const fresh = animateLast && i === solved.length - 1;
+        solvedWrap.appendChild(el('div', { class: 'solved-group c' + gi + (fresh ? ' fresh' : '') }, [
           el('h4', {}, [g.title]),
           el('p', {}, [g.items.join(', ')])
         ]));
@@ -78,9 +93,10 @@
       grid.innerHTML = '';
       tiles.forEach((it) => {
         const t = el('button', {
-          class: 'conn-tile' + (selected.includes(it) ? ' sel' : ''),
+          class: 'conn-tile' + (selected.includes(it) ? ' sel' : '') + sizeClass(it),
+          'data-item': it,
           onclick: () => {
-            if (over) return;
+            if (over || busy) return;
             if (selected.includes(it)) selected = selected.filter((s) => s !== it);
             else if (selected.length < 4) selected.push(it);
             drawGrid();
@@ -108,22 +124,40 @@
       }
       controls.appendChild(el('button', {
         class: 'btn secondary small',
-        onclick: () => { tiles = shuffle(tiles); drawGrid(); }
+        onclick: () => { if (busy) return; tiles = shuffle(tiles); drawGrid(); }
       }, ['Shuffle']));
       controls.appendChild(el('button', {
         class: 'btn secondary small',
-        onclick: () => { selected = []; drawGrid(); drawControls(); }
+        onclick: () => { if (busy) return; selected = []; drawGrid(); drawControls(); }
       }, ['Deselect']));
       const submit = el('button', { class: 'btn small', onclick: submitGuess }, ['Submit']);
-      if (selected.length !== 4) submit.disabled = true;
+      if (selected.length !== 4 || busy) submit.disabled = true;
       controls.appendChild(submit);
     }
 
     function persist() {
-      if (!practice) store.saveProgress('conn', { solved, mistakes, history }, day);
+      if (!practice) store.saveProgress('conn', { solved, mistakes, history, guessed }, day);
     }
 
+    function later(fn, ms) { timeouts.push(setTimeout(fn, ms)); }
+
     function submitGuess() {
+      if (busy || selected.length !== 4) return;
+      const key = selected.slice().sort().join('|');
+      if (guessed.indexOf(key) !== -1) { toast('Already guessed!'); return; }
+
+      // NYT-style: the four tiles hop one after another, then the verdict.
+      busy = true;
+      drawControls();
+      const selTiles = selected.map((it) => grid.querySelector('[data-item="' + CSS.escape(it) + '"]')).filter(Boolean);
+      const reduce = SAT.util.reducedMotion();
+      if (!reduce) selTiles.forEach((t, i) => { t.style.animationDelay = i * 90 + 'ms'; t.classList.add('hop'); });
+      later(() => judge(key, selTiles), reduce ? 0 : 4 * 90 + 320);
+    }
+
+    function judge(key, selTiles) {
+      busy = false;
+      guessed.push(key);
       const groups = selected.map((it) => itemGroup[it]);
       history.push(groups.slice());
       const allSame = groups.every((g) => g === groups[0]);
@@ -132,7 +166,7 @@
         solved.push(groups[0]);
         tiles = tiles.filter((it) => !selected.includes(it));
         selected = [];
-        drawSolved();
+        drawSolved(true);
         drawGrid();
         drawControls();
         if (solved.length === 4) return finish(true);
@@ -140,36 +174,45 @@
         return;
       }
 
-      // count the most common group in the guess
       const tally = {};
       groups.forEach((g) => (tally[g] = (tally[g] || 0) + 1));
       const maxSame = Math.max(...Object.values(tally));
       mistakes++;
       drawMistakes();
-      grid.querySelectorAll('.conn-tile.sel').forEach((t) => {
+      drawControls();
+      selTiles.forEach((t) => {
+        t.classList.remove('hop');
+        t.style.animationDelay = '';
         t.classList.add('shake');
-        setTimeout(() => t.classList.remove('shake'), 400);
+        later(() => t.classList.remove('shake'), 400);
       });
       if (mistakes >= MAX_MISTAKES) return finish(false);
-      toast(maxSame === 3 ? 'One away!' : 'Not a group');
+      toast(maxSame === 3 ? 'One away…' : 'Not a group');
+      if (navigator.vibrate) navigator.vibrate(60);
       persist();
     }
 
     function finish(won) {
       over = true;
       gameWon = won;
-      if (!won) {
-        // reveal the unsolved groups in difficulty order
-        puzzle.groups.forEach((g, gi) => { if (!solved.includes(gi)) solved.push(gi); });
-        tiles = [];
-        drawSolved();
-        drawGrid();
-      }
       selected = [];
-      drawControls();
       store.recordConn(won, mistakes);
-      if (!practice) store.completeDaily('conn', { won, solved, mistakes, history }, day);
-      resultTimer = setTimeout(() => showResult(won), 600);
+      if (!won) {
+        // Reveal the missing groups one by one, easiest first.
+        const missing = puzzle.groups.map((_, gi) => gi).filter((gi) => !solved.includes(gi));
+        missing.forEach((gi, i) => later(() => {
+          solved.push(gi);
+          tiles = tiles.filter((it) => itemGroup[it] !== gi);
+          drawSolved(true);
+          drawGrid();
+        }, 500 + i * 650));
+      }
+      const finalSolved = solved.concat(puzzle.groups.map((_, gi) => gi).filter((gi) => !solved.includes(gi)));
+      if (!practice) store.completeDaily('conn', { won, solved: finalSolved, mistakes, history }, day);
+      drawControls();
+      if (won) later(() => SAT.util.confetti({ count: mistakes === 0 ? 180 : 110 }), 350);
+      const revealMs = won ? 900 : 500 + (4 - solved.length) * 650 + 500;
+      resultTimer = setTimeout(() => showResult(won), revealMs);
     }
 
     function emojiGrid() {
@@ -198,7 +241,10 @@
     drawMistakes();
     drawControls();
 
-    return () => { if (resultTimer) clearTimeout(resultTimer); };
+    return () => {
+      if (resultTimer) clearTimeout(resultTimer);
+      timeouts.forEach(clearTimeout);
+    };
   }
 
   SAT.router.register('/connections', (view) => render(view, false));

@@ -52,11 +52,15 @@
         mini: { played: 0, correct: 0, total: 0, bestTime: null },
         sprint: { played: 0, best: 0, totalScore: 0 },
         editor: { played: 0, best: 0, totalScore: 0 },
-        drill: { played: 0, correct: 0, total: 0 }
+        drill: { played: 0, correct: 0, total: 0 },
+        deepcut: { played: 0, best: 0, totalScore: 0, tiers: [0, 0, 0, 0, 0] }
       },
       skills: {}, // skill id -> { t, c, recent: [0|1, ...] (last 12) }
       seenQ: [],  // hashes of served bank questions (avoid repeats)
-      plan: { startDay: null } // dayIndex of first play; drives "Day N of 120"
+      comebacks: {}, // missed question key -> { due: dayIndex, n: times missed }
+      comebacksCleared: 0,
+      // startDay: dayIndex of first play. testDate: 'yyyy-mm-dd' or null.
+      plan: { startDay: null, testDate: null, welcomed: false }
     };
   }
 
@@ -164,6 +168,14 @@
       g.total += total;
       save();
     },
+    recordDeepCut(score, results) {
+      const g = state.games.deepcut;
+      g.played++;
+      g.totalScore += score;
+      if (score > g.best) g.best = score;
+      results.forEach((r) => { if (r.tier >= 0) g.tiers[r.tier]++; });
+      save();
+    },
 
     // ---- Skill mastery ----
     recordSkill(skillId, correct) {
@@ -201,13 +213,55 @@
       save();
     },
 
-    // ---- 120-day plan ----
+    // ---- Comebacks: missed questions return 2 days later (then 3, 3, …) until answered right ----
+    scheduleComeback(key) {
+      const c = state.comebacks[key];
+      const n = c ? c.n + 1 : 1;
+      state.comebacks[key] = { due: dayIndex() + (n === 1 ? 2 : 3), n };
+      save();
+    },
+    clearComeback(key) {
+      if (!state.comebacks[key]) return;
+      delete state.comebacks[key];
+      state.comebacksCleared++;
+      save();
+    },
+    dueComebackKeys() {
+      const today = dayIndex();
+      return Object.keys(state.comebacks)
+        .filter((k) => state.comebacks[k].due <= today)
+        .sort((a, b) => state.comebacks[a].due - state.comebacks[b].due);
+    },
+    comebackStats() {
+      return { waiting: Object.keys(state.comebacks).length, cleared: state.comebacksCleared };
+    },
+
+    // ---- Plan: start day, optional test date, first-run welcome ----
     ensurePlanStart() {
       if (state.plan.startDay == null) { state.plan.startDay = dayIndex(); save(); }
     },
     planDay() {
       if (state.plan.startDay == null) return 1;
       return dayIndex() - state.plan.startDay + 1;
+    },
+    testDate() { return state.plan.testDate || null; },
+    setTestDate(str) {
+      state.plan.testDate = /^\d{4}-\d{2}-\d{2}$/.test(str || '') ? str : null;
+      save();
+    },
+    // Whole days from today until the test (0 = test day, negative = past).
+    daysToTest() {
+      const t = state.plan.testDate;
+      if (!t) return null;
+      const [y, m, d] = t.split('-').map(Number);
+      return dayIndex(new Date(y, m - 1, d)) - dayIndex();
+    },
+    welcomed() { return !!state.plan.welcomed; },
+    setWelcomed() { state.plan.welcomed = true; save(); },
+    // True if any daily game was finished on that date.
+    playedOn(dateStr) {
+      const rec = state.daily[dateStr];
+      return !!rec && Object.keys(rec).some((k) => k.indexOf('_wip') === -1);
     },
 
     streak() {
@@ -283,8 +337,27 @@
 
     unseenSkills() {
       return window.SAT_SKILLS.all.filter((id) => store.skill(id).t === 0);
+    },
+
+    // Up to n missed questions that are due today, oldest first, tagged so
+    // the quiz shows a "Comeback" chip. `exclude` is a Set of qKeys.
+    dueComebacks(n, exclude) {
+      if (!byKey) {
+        byKey = new Map();
+        (window.SAT_QUESTIONS || []).forEach((q) => byKey.set(qKey(q), q));
+      }
+      const out = [];
+      for (const k of store.dueComebackKeys()) {
+        if (out.length >= n) break;
+        const q = byKey.get(k);
+        if (!q || (exclude && exclude.has(k))) continue;
+        if (exclude) exclude.add(k);
+        out.push(Object.assign({}, q, { comeback: true }));
+      }
+      return out;
     }
   };
+  let byKey = null; // qKey -> bank question, built on first comeback lookup
 
   // ---------- UI helpers ----------
   function el(tag, attrs, children) {
@@ -351,6 +424,79 @@
     }
   }
 
+  // ---------- Celebration ----------
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  // A short burst of confetti in the NYT-games palette. Skipped entirely
+  // when the viewer has asked for reduced motion.
+  function confetti(opts) {
+    opts = opts || {};
+    if (reducedMotion() || !document.body) return;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const dpr = window.devicePixelRatio || 1;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'confetti';
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.remove(); return; }
+    ctx.scale(dpr, dpr);
+    const colors = ['#f9df6d', '#a0c35a', '#b0c4ef', '#ba81c5', '#6aaa64', '#e8a33c'];
+    const parts = [];
+    const n = opts.count || 150;
+    for (let i = 0; i < n; i++) {
+      parts.push({
+        x: W / 2 + (Math.random() - 0.5) * W * 0.4,
+        y: H * 0.38,
+        vx: (Math.random() - 0.5) * 13,
+        vy: -Math.random() * 13 - 4,
+        s: 6 + Math.random() * 6,
+        r: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.3,
+        c: colors[i % colors.length]
+      });
+    }
+    const LIFE = 1900;
+    const start = performance.now();
+    function frame(t) {
+      const age = t - start;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = Math.max(0, 1 - age / LIFE);
+      parts.forEach((p) => {
+        p.vy += 0.34;
+        p.vx *= 0.985;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.r += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        ctx.restore();
+      });
+      if (age < LIFE) requestAnimationFrame(frame);
+      else canvas.remove();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // Animate a number from 0 up to `to` (ease-out).
+  function countUp(node, to, ms) {
+    if (reducedMotion() || !to) { node.textContent = String(to); return; }
+    const start = performance.now();
+    function step(t) {
+      const k = Math.min(1, (t - start) / (ms || 800));
+      node.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   // ---------- Router ----------
   const routes = {};
   let teardown = null;
@@ -382,7 +528,7 @@
     render();
   });
 
-  SAT.util = { todayStr, dayIndex, seededRng, shuffle, el, toast, modal, share, qHash, qKey };
+  SAT.util = { todayStr, dayIndex, seededRng, shuffle, el, toast, modal, share, qHash, qKey, confetti, countUp, reducedMotion };
   SAT.store = store;
   SAT.curriculum = curriculum;
   SAT.router = { register, navigate };

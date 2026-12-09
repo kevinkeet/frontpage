@@ -39,18 +39,21 @@
 
   function pickQuestions() {
     const exclude = new Set();
+    // Missed questions that are due come first (up to 2), then fresh picks.
+    const comebacks = curriculum.dueComebacks(2, exclude);
+    const want = QUIZ_LEN - comebacks.length;
     const questions = [];
-    pickSkillSlots().forEach((skillId) => {
+    pickSkillSlots().slice(0, want).forEach((skillId) => {
       curriculum.questionsFor(skillId, 1, exclude).forEach((q) => questions.push(q));
     });
     // Safety net: fill from anywhere if a slot came back empty.
-    while (questions.length < QUIZ_LEN) {
+    while (questions.length < want) {
       const q = shuffle(window.SAT_QUESTIONS.filter((x) => !exclude.has(SAT.util.qKey(x))))[0];
       if (!q) break;
       exclude.add(SAT.util.qKey(q));
       questions.push(q);
     }
-    return shuffle(questions);
+    return comebacks.concat(shuffle(questions));
   }
 
   function render(view, practice) {

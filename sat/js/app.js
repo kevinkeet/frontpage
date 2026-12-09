@@ -10,6 +10,9 @@
     { key: 'mini', route: '/mini', cls: 'mini', icon: '🔵', name: 'The Mini',
       desc: '5 SAT questions picked for you: focus, weak spots, something new.',
       result: (r) => r.correct + '/' + r.total + ' in ' + Math.floor(r.seconds / 60) + ':' + String(r.seconds % 60).padStart(2, '0') },
+    { key: 'deepcut', route: '/deepcut', cls: 'deep', icon: '💎', name: 'Deep Cut',
+      desc: 'Name the rarest right answer. Everyday words score 10; SAT power-words score 100.',
+      result: (r) => r.score + ' pts · ' + r.rank },
     { key: 'vocab', route: '/vocab', cls: 'vocab', icon: '🟩', name: 'Vocab',
       desc: 'Guess the SAT word from its definition. Wordle rules, test-day payoff.',
       result: (r) => (r.won ? 'Solved in ' + r.guesses.length + '/6' : 'Revealed — see the word') },
@@ -25,9 +28,9 @@
   ];
 
   // ---------- Daily plan: Focus + one bonus game ----------
-  // The Mini appears most often (adaptive weakness targeting); the others
-  // rotate in for variety. Everything else lives under "More games".
-  const BONUS_CYCLE = ['mini', 'vocab', 'mini', 'editor', 'conn', 'sprint'];
+  // Weighted toward the two most fun games (Deep Cut, Connections) with the
+  // adaptive Mini still twice a week. Everything else lives under "More games".
+  const BONUS_CYCLE = ['deepcut', 'conn', 'mini', 'deepcut', 'conn', 'vocab', 'mini'];
 
   function bonusGame() {
     const i = ((dayIndex() % BONUS_CYCLE.length) + BONUS_CYCLE.length) % BONUS_CYCLE.length;
@@ -37,6 +40,72 @@
   // Used by the Focus result modal to offer "Continue: <bonus> →".
   SAT.dailyPlan = { bonus: bonusGame };
 
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+
+  // "12 days to the SAT" when a test date is set, else "Day 9".
+  function countdownLabel() {
+    const days = store.daysToTest();
+    if (days === null || days < 0) return 'Day ' + store.planDay();
+    if (days === 0) return 'Test day! You’ve got this';
+    return days + (days === 1 ? ' day' : ' days') + ' to the SAT';
+  }
+
+  function testDateInput() {
+    const today = SAT.util.todayStr();
+    return el('input', {
+      type: 'date', class: 'date-input', min: today, value: store.testDate() || '',
+      'aria-label': 'SAT test date'
+    });
+  }
+
+  function welcomeCard() {
+    const date = testDateInput();
+    return el('div', { class: 'welcome-card' }, [
+      el('h2', {}, ['Hi! Here’s how this works 👋']),
+      el('ul', { class: 'welcome-points' }, [
+        el('li', {}, ['Every day: one short lesson, then one game. About 5 minutes.']),
+        el('li', {}, ['Questions you miss come back a few days later until they stick.']),
+        el('li', {}, ['Your progress saves on this device. No account needed.'])
+      ]),
+      el('label', { class: 'welcome-label' }, ['When’s your SAT? ', el('span', { class: 'muted' }, ['(optional)'])]),
+      date,
+      el('div', { class: 'btn-row' }, [
+        el('button', {
+          class: 'btn', onclick: () => {
+            if (date.value) store.setTestDate(date.value);
+            store.setWelcomed();
+            SAT.router.navigate('/');
+          }
+        }, ['Let’s go']),
+        el('button', { class: 'btn secondary', onclick: () => { store.setWelcomed(); SAT.router.navigate('/'); } }, ['Skip'])
+      ]),
+      isStandalone() ? null : el('p', { class: 'welcome-tip' }, [
+        '📱 Tip: on your phone, tap Share → “Add to Home Screen” so this opens like an app.'
+      ])
+    ]);
+  }
+
+  // Last 7 days, today on the right; a check on each day she played.
+  function weekStrip() {
+    const row = el('div', { class: 'week-strip', role: 'list', 'aria-label': 'Days played this week' });
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const played = store.playedOn(SAT.util.todayStr(d));
+      const name = d.toLocaleDateString('en-US', { weekday: 'short' });
+      row.appendChild(el('div', {
+        class: 'week-day' + (played ? ' played' : '') + (i === 0 ? ' today' : ''),
+        role: 'listitem', 'aria-label': name + (played ? ': played' : ': not played')
+      }, [
+        el('span', { class: 'week-dot' }, [played ? '✓' : '']),
+        el('span', { class: 'week-label' }, [name.charAt(0)])
+      ]));
+    }
+    return row;
+  }
+
   // ---------- Home ----------
   SAT.router.register('/', (view) => {
     store.ensurePlanStart();
@@ -45,7 +114,6 @@
     const dateLabel = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     const streak = store.streak();
     const focusId = SAT.curriculum.focusSkill(0);
-    const planDay = store.planDay();
 
     const focusG = GAMES.find((g) => g.key === 'drill');
     const bonusG = bonusGame();
@@ -53,13 +121,18 @@
     const recs = steps.map((g) => store.dailyRecord(g.key));
     const doneSteps = recs.filter(Boolean).length;
 
-    view.appendChild(el('p', { class: 'home-date' }, [dateLabel + ' · Day ' + Math.min(planDay, 120) + ' of 120']));
+    if (!store.welcomed()) view.appendChild(welcomeCard());
+
+    view.appendChild(el('p', { class: 'home-date' }, [dateLabel + ' · ' + countdownLabel()]));
     view.appendChild(el('h1', { class: 'home-greeting' }, [
       doneSteps === steps.length ? 'Done for today! 🎉' : 'Today’s plan'
     ]));
-    view.appendChild(el('div', { class: 'streak-chip' }, [
-      '🔥 ' + streak + '-day streak',
-      doneSteps < steps.length ? ' · 2 quick steps · ~5 min' : ' · see you tomorrow'
+    view.appendChild(el('div', { class: 'home-status' }, [
+      el('div', { class: 'streak-chip' }, [
+        '🔥 ' + streak + '-day streak',
+        doneSteps < steps.length ? ' · ~5 min' : ' · see you tomorrow'
+      ]),
+      weekStrip()
     ]));
 
     steps.forEach((g, i) => {
@@ -80,17 +153,24 @@
           el('div', { class: 'path-step' }, ['Step ' + (i + 1) + ' of ' + steps.length]),
           el('div', { class: 'game-icon' }, [g.icon]),
           el('div', { class: 'game-name' }, [g.key === 'drill' ? 'Focus: ' + SK.name(focusId) : g.name]),
-          el('div', { class: 'game-desc' }, [g.key === 'drill' ? 'Read a 60-second lesson card, then drill 4 questions on it.' : g.desc]),
+          el('div', { class: 'game-desc' }, [g.key === 'drill' ? 'A quick skim of one SAT skill, then 4 questions on it.' : g.desc]),
           el('div', { class: 'game-status todo' }, ['Start →'])
         ]));
       } else {
         view.appendChild(el('div', { class: 'path-row upcoming' }, [
           el('span', { class: 'path-check' }, [String(i + 1)]),
           el('span', { class: 'path-row-name' }, ['Then: ' + g.name]),
-          el('span', { class: 'path-row-result' }, ['~2 min'])
+          el('span', { class: 'path-row-result' }, [g.icon + ' ~3 min'])
         ]));
       }
     });
+
+    const due = store.dueComebackKeys().length;
+    if (due && doneSteps < steps.length) {
+      view.appendChild(el('p', { class: 'comeback-line' }, [
+        '🔁 ' + due + (due === 1 ? ' question you missed is' : ' questions you missed are') + ' back for another try, mixed into today’s quizzes.'
+      ]));
+    }
 
     if (doneSteps === steps.length) {
       view.appendChild(el('div', { class: 'path-card-done' }, [
@@ -155,7 +235,9 @@
 
     view.appendChild(el('div', { class: 'stat-hero' }, [
       el('div', { class: 'stat-box' }, [el('div', { class: 'num' }, ['🔥' + store.streak()]), el('div', { class: 'lbl' }, ['Day streak'])]),
-      el('div', { class: 'stat-box' }, [el('div', { class: 'num' }, ['Day ' + Math.min(store.planDay(), 120)]), el('div', { class: 'lbl' }, ['of 120-day plan'])]),
+      store.daysToTest() !== null && store.daysToTest() >= 0
+        ? el('div', { class: 'stat-box' }, [el('div', { class: 'num' }, [String(store.daysToTest())]), el('div', { class: 'lbl' }, ['Days to the SAT'])])
+        : el('div', { class: 'stat-box' }, [el('div', { class: 'num' }, ['Day ' + store.planDay()]), el('div', { class: 'lbl' }, ['Days in'])]),
       el('div', { class: 'stat-box' }, [el('div', { class: 'num' }, [mastered + '/' + SK.all.length]), el('div', { class: 'lbl' }, ['Skills mastered'])])
     ]));
 
@@ -200,17 +282,32 @@
     if (g.mini.played) lines.push('🔵 Mini: ' + g.mini.played + ' quizzes, ' + Math.round((g.mini.correct / Math.max(g.mini.total, 1)) * 100) + '% accuracy' + (g.mini.bestTime !== null ? ', best perfect ' + SAT.quizEngine.fmtTime(g.mini.bestTime) : ''));
     if (g.vocab.played) lines.push('🟩 Vocab: ' + g.vocab.played + ' played, ' + Math.round((g.vocab.won / g.vocab.played) * 100) + '% solved');
     if (g.editor.played) lines.push('✏️ Editor: best ' + g.editor.best + ' fixes, avg ' + (g.editor.totalScore / g.editor.played).toFixed(1));
+    if (g.deepcut.played) lines.push('💎 Deep Cut: best ' + g.deepcut.best + ' pts, avg ' + Math.round(g.deepcut.totalScore / g.deepcut.played) + ', ' + g.deepcut.tiers[4] + ' answers in the 800 Club');
     if (g.conn.played) lines.push('🟪 Connections: ' + g.conn.played + ' played, ' + Math.round((g.conn.won / g.conn.played) * 100) + '% solved');
     if (g.sprint.played) lines.push('⚡ Sprint: best ' + g.sprint.best + ', avg ' + (g.sprint.totalScore / g.sprint.played).toFixed(1));
+    const cb = store.comebackStats();
+    if (cb.cleared || cb.waiting) lines.push('🔁 Comebacks: ' + cb.cleared + ' missed questions later answered right, ' + cb.waiting + ' still waiting');
     if (!lines.length) gsec.appendChild(el('p', { class: 'empty-note' }, ['No games played yet — start with today’s Focus.']));
     lines.forEach((l) => gsec.appendChild(el('p', { class: 'mini-stat-line' }, [l])));
     view.appendChild(gsec);
 
     view.appendChild(el('div', { class: 'stats-section' }, [
       el('h3', {}, ['The last mile']),
-      el('p', { class: 'mini-stat-line' }, ['This app is your daily engine. In months 2–4, also take full-length timed practice tests in College Board’s Bluebook app — pacing under real conditions is the one skill games can’t teach.']),
+      el('p', { class: 'mini-stat-line' }, ['This app is your daily habit. Every two or three weeks, also take a full-length timed practice test in College Board’s free Bluebook app. Pacing under real conditions is the one skill games can’t teach, and the score report shows which skills to drill here next.']),
       el('div', { class: 'btn-row' }, [
         el('button', { class: 'btn secondary small', onclick: () => SAT.router.navigate('/playbook') }, ['🧭 Read the Test-Day Playbook'])
+      ])
+    ]));
+
+    const dateIn = testDateInput();
+    view.appendChild(el('div', { class: 'stats-section' }, [
+      el('h3', {}, ['Your SAT date']),
+      el('div', { class: 'date-row' }, [
+        dateIn,
+        el('button', {
+          class: 'btn secondary small',
+          onclick: () => { store.setTestDate(dateIn.value); SAT.util.toast(dateIn.value ? 'Test date saved' : 'Test date cleared'); SAT.router.navigate('/stats'); }
+        }, ['Save'])
       ])
     ]));
 

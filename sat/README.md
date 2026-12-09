@@ -9,10 +9,11 @@ The pitch: play ~10 minutes a day for 120 days and you will have been taught, dr
 | Game | Inspired by | Covers |
 |---|---|---|
 | **Focus** 🎯 | — | The curriculum backbone: each day one skill from the 30-day rotation gets a lesson card + 4-question drill. 120 days = 4 passes over the whole syllabus |
+| **Deep Cut** 💎 | Krillion | Rarity scoring: 5 open prompts, 30s each. Any valid answer scores; SAT-level answers score up to 100. The reveal teaches the best words you missed, with definitions |
 | **The Mini** 🔵 | The Mini crossword | 5 timed questions, adaptively picked: today's focus, your 2 weakest skills, an unseen skill, yesterday's focus |
 | **Vocab** 🟩 | Wordle | Words in Context — guess the 5-letter word from its definition |
 | **The Editor** ✏️ | — | Standard English Conventions: 90-second rapid grammar/punctuation fixes |
-| **Connections** 🟪 | NYT Connections | Cross-domain terminology, 4 groups of 4 |
+| **Connections** 🟪 | NYT Connections | 30 NYT-style puzzles with red herrings and wordplay purples; vocabulary, rhetoric, grammar and math terms |
 | **Sprint** ⚡ | — | Math fluency: 60s of generated problems across algebra, data, geometry |
 
 ## Curriculum engine
@@ -25,7 +26,12 @@ The pitch: play ~10 minutes a day for 120 days and you will have been taught, dr
 ## Content inventory
 
 - ~300 skill-tagged questions (`js/data/questions.js` + `js/data/bank/*.js`), every skill ≥6 questions, difficulty 1–3, explanation names the trap. Math answers machine-verified; R&W reviewed for single-defensible-answer.
-- 60 rapid conventions items (`js/data/editor-items.js`), 30 lesson cards (`js/data/lessons.js`), 8 test-taking strategy lessons (`js/data/strategy-lessons.js`, one joins Focus every 3rd day; all at `#/playbook`), 56 vocab words, 12 connections puzzles, 17 sprint generators (all skill-mapped).
+- 60 rapid conventions items (`js/data/editor-items.js`), 30 lesson cards (`js/data/lessons.js`), 8 test-taking strategy lessons (`js/data/strategy-lessons.js`, one joins Focus every 3rd day; all at `#/playbook`), 56 vocab words, 30 connections puzzles, 17 sprint generators (all skill-mapped).
+- Deep Cut prompts (`js/data/deepcut-*.js`): `{ id, skill, prompt, tiers[5][], gloss }`. Tier index → points 10/30/60/85/100; every tier-3/4 answer needs a short gloss. The `id` prefix (`syn`, `ant`, `tone`, `rhet`, `root`, `trans`, `gram`, `math`) picks the daily slot, so each day mixes five families. Be generous in tiers 0–1: a fair answer rejected as "not on the list" is the fastest way to make the game unfun.
+
+## Look and feel
+
+Light and dark themes via CSS custom properties (`css/style.css`, follows the OS). Confetti and score count-ups live in `SAT.util` and respect `prefers-reduced-motion`. The daily plan is Focus plus one bonus game, weighted toward Deep Cut and Connections (`BONUS_CYCLE` in `js/app.js`).
 
 ## Structure
 

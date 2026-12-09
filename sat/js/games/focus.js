@@ -20,14 +20,30 @@
     return list.length ? list[Math.floor(di / 3) % list.length] : null;
   }
 
+  // Show the first `keep` bullets; the rest sit behind a "Show N more" toggle
+  // so the lesson reads as a 30-second card, not a page of homework.
+  function bulletList(points, keep, label) {
+    const ul = el('ul', {}, points.slice(0, keep).map((p) => el('li', {}, [p])));
+    if (points.length <= keep) return [ul];
+    const rest = points.slice(keep);
+    const more = el('button', {
+      class: 'lesson-toggle', type: 'button',
+      onclick: () => {
+        rest.forEach((p) => ul.appendChild(el('li', { class: 'lesson-extra' }, [p])));
+        more.remove();
+      }
+    }, [label || 'Show ' + rest.length + ' more']);
+    return [ul, more];
+  }
+
   function strategyCard(lesson) {
     return el('div', { class: 'lesson-card strategy-card' }, [
-      el('div', { class: 'lesson-eyebrow' }, ['Test-Day Playbook · bonus lesson']),
+      el('div', { class: 'lesson-eyebrow' }, ['Test-Day Playbook · bonus tip']),
       el('h3', {}, [lesson.title]),
-      el('ul', {}, lesson.points.map((p) => el('li', {}, [p]))),
-      lesson.tip ? el('p', { class: 'lesson-tip' }, ['💡 ' + lesson.tip]) : null,
+      lesson.tip ? el('p', { class: 'lesson-tip first' }, ['💡 ' + lesson.tip]) : null,
+      ...bulletList(lesson.points, 0, 'Read the lesson'),
       el('p', { class: 'lesson-more' }, [
-        el('a', { href: '#/playbook' }, ['See all 8 playbook lessons →'])
+        el('a', { href: '#/playbook' }, ['All 8 playbook lessons →'])
       ])
     ]);
   }
@@ -40,7 +56,7 @@
     return el('div', { class: 'lesson-card' }, [
       el('div', { class: 'lesson-eyebrow' }, [(domain ? domain.name : '') + ' · ' + (domain && domain.section === 'math' ? 'Math' : 'Reading & Writing')]),
       el('h3', {}, [lesson.title]),
-      el('ul', {}, lesson.points.map((p) => el('li', {}, [p]))),
+      ...bulletList(lesson.points, 2),
       lesson.tip ? el('p', { class: 'lesson-tip' }, ['💡 ' + lesson.tip]) : null
     ]);
   }
@@ -60,7 +76,7 @@
       practice ? el('span', { class: 'practice-tag' }, ['Practice']) : null
     ]));
     view.appendChild(el('p', { class: 'page-sub' }, [
-      practice ? 'Deliberate practice on the skill you picked.' : 'Today’s skill on the 30-day syllabus. Read the card, then drill it.'
+      practice ? 'Deliberate practice on the skill you picked.' : 'Today’s skill. Skim the card, then try 4 questions.'
     ]));
 
     view.appendChild(lessonCard(skillId));
@@ -93,8 +109,11 @@
         class: 'btn',
         onclick: () => {
           startRow.remove();
-          const questions = curriculum.questionsFor(skillId, DRILL_LEN, new Set());
-          activeTeardown = SAT.quizEngine.run(body, shuffle(questions), {
+          const ex = new Set();
+          // One due comeback (a question missed earlier) rides along at the end.
+          const comeback = practice ? [] : curriculum.dueComebacks(1, ex);
+          const questions = shuffle(curriculum.questionsFor(skillId, DRILL_LEN, ex)).concat(comeback);
+          activeTeardown = SAT.quizEngine.run(body, questions, {
             onDone(rec) {
               store.recordDrill(rec.correct, rec.total);
               if (!practice) store.completeDaily('drill', { correct: rec.correct, total: rec.total, skill: skillId }, day);
