@@ -1,11 +1,11 @@
 date,peak_time,twl,level,tide_ft,offset_peak_ft,hs_capitola_ft,period_s,source,offset_ft,run_at_utc
-2026-12-19,6 AM,13.37,Flood,5.55,0.66,6.5,20.0,CDIP nearshore (ECMWF),0.83,2026-12-19 14:39
-2026-12-20,6 AM,11.85,Watch,5.99,0.88,3.8,17.7,CDIP nearshore (ECMWF),0.83,2026-12-19 14:39
-2026-12-21,7 AM,12.83,Flood,6.45,0.76,6.1,15.4,CDIP nearshore (ECMWF),0.83,2026-12-19 14:39
-2026-12-22,8 AM,11.25,Watch,6.78,0.46,3.2,14.7,CDIP nearshore (ECMWF),0.83,2026-12-19 14:39
-2026-12-23,9 AM,10.34,Low,6.96,0.47,1.7,14.6,CDIP nearshore (ECMWF),0.83,2026-12-19 14:39
-2026-12-24,10 AM,11.33,Watch,6.93,0.68,1.7,20.0,CDIP nearshore (ECMWF),0.83,2026-12-19 14:39
-2026-12-25,10 AM,14.08,Flood,6.8,0.84,6.1,18.2,CDIP nearshore (ECMWF),0.83,2026-12-19 14:39
-2026-12-26,11 AM,12.32,Watch,6.39,0.89,4.4,16.4,Open-Meteo offshore ECMWF (scaled),0.83,2026-12-19 14:39
-2026-12-27,12 PM,12.52,Flood,5.75,0.89,5.8,16.8,Open-Meteo offshore ECMWF (scaled),0.83,2026-12-19 14:39
-2026-12-28,1 PM,12.29,Watch,4.96,0.89,6.9,16.8,Open-Meteo offshore ECMWF (scaled),0.83,2026-12-19 14:39
+2026-12-19,7 AM,13.12,Flood,5.23,0.7,6.6,20.0,CDIP nearshore (ECMWF),0.83,2026-12-19 15:38
+2026-12-20,6 AM,11.86,Watch,5.99,0.89,3.8,17.7,CDIP nearshore (ECMWF),0.83,2026-12-19 15:38
+2026-12-21,7 AM,12.84,Flood,6.45,0.77,6.1,15.4,CDIP nearshore (ECMWF),0.83,2026-12-19 15:38
+2026-12-22,8 AM,11.26,Watch,6.78,0.47,3.2,14.7,CDIP nearshore (ECMWF),0.83,2026-12-19 15:38
+2026-12-23,9 AM,10.35,Low,6.96,0.48,1.7,14.6,CDIP nearshore (ECMWF),0.83,2026-12-19 15:38
+2026-12-24,10 AM,11.34,Watch,6.93,0.69,1.7,20.0,CDIP nearshore (ECMWF),0.83,2026-12-19 15:38
+2026-12-25,10 AM,14.09,Flood,6.8,0.85,6.1,18.2,CDIP nearshore (ECMWF),0.83,2026-12-19 15:38
+2026-12-26,11 AM,12.33,Watch,6.39,0.89,4.4,16.4,Open-Meteo offshore ECMWF (scaled),0.83,2026-12-19 15:38
+2026-12-27,12 PM,12.53,Flood,5.75,0.89,5.8,16.8,Open-Meteo offshore ECMWF (scaled),0.83,2026-12-19 15:38
+2026-12-28,1 PM,12.3,Watch,4.96,0.89,6.9,16.8,Open-Meteo offshore ECMWF (scaled),0.83,2026-12-19 15:38
