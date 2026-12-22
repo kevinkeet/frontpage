@@ -1,11 +1,11 @@
 date,peak_time,twl,level,tide_ft,offset_peak_ft,hs_capitola_ft,period_s,source,offset_ft,run_at_utc
-2026-12-22,11 PM,8.02,Low,3.74,0.85,2.1,15.7,CDIP nearshore (ECMWF),1.0,2026-12-22 19:21
-2026-12-23,9 AM,10.41,Low,6.96,0.5,1.8,14.6,CDIP nearshore (ECMWF),1.0,2026-12-22 19:21
-2026-12-24,10 AM,12.01,Watch,6.93,0.74,2.3,20.0,CDIP nearshore (ECMWF),1.0,2026-12-22 19:21
-2026-12-25,10 AM,14.47,Flood,6.8,1.07,6.4,18.2,CDIP nearshore (ECMWF),1.0,2026-12-22 19:21
-2026-12-26,12 PM,13.55,Flood,6.19,1.12,5.7,18.2,CDIP nearshore (ECMWF),1.0,2026-12-22 19:21
-2026-12-27,12 PM,11.92,Watch,5.75,0.89,4.8,16.3,CDIP nearshore (ECMWF),1.0,2026-12-22 19:21
-2026-12-28,2 PM,10.17,Low,4.79,1.49,2.9,15.2,Open-Meteo offshore ECMWF (scaled),1.0,2026-12-22 19:21
-2026-12-29,3 PM,11.35,Watch,4.07,1.39,6.8,15.2,Open-Meteo offshore ECMWF (scaled),1.0,2026-12-22 19:21
-2026-12-30,4 AM,13.28,Flood,5.07,1.39,12.0,13.0,Open-Meteo offshore ECMWF (scaled),1.0,2026-12-22 19:21
-2026-12-31,5 AM,14.1,Flood,5.28,1.39,15.0,12.6,Open-Meteo offshore ECMWF (scaled),1.0,2026-12-22 19:21
+2026-12-22,11 PM,7.96,Low,3.74,0.79,2.1,15.7,CDIP nearshore (ECMWF),0.99,2026-12-22 20:17
+2026-12-23,9 AM,10.35,Low,6.96,0.44,1.8,14.6,CDIP nearshore (ECMWF),0.99,2026-12-22 20:17
+2026-12-24,10 AM,11.9,Watch,6.93,0.63,2.3,20.0,CDIP nearshore (ECMWF),0.99,2026-12-22 20:17
+2026-12-25,10 AM,14.43,Flood,6.8,1.03,6.4,18.2,CDIP nearshore (ECMWF),0.99,2026-12-22 20:17
+2026-12-26,12 PM,13.48,Flood,6.19,1.05,5.7,18.2,CDIP nearshore (ECMWF),0.99,2026-12-22 20:17
+2026-12-27,12 PM,11.82,Watch,5.75,0.79,4.8,16.3,CDIP nearshore (ECMWF),0.99,2026-12-22 20:17
+2026-12-28,2 PM,11.57,Watch,4.79,1.37,7.9,12.5,Open-Meteo offshore ECMWF (scaled),0.99,2026-12-22 20:17
+2026-12-29,3 AM,11.74,Watch,4.8,1.14,7.3,14.3,Open-Meteo offshore ECMWF (scaled),0.99,2026-12-22 20:17
+2026-12-30,4 AM,12.68,Flood,5.07,1.14,9.9,13.7,Open-Meteo offshore ECMWF (scaled),0.99,2026-12-22 20:17
+2026-12-31,5 AM,12.94,Flood,5.28,1.14,10.6,13.2,Open-Meteo offshore ECMWF (scaled),0.99,2026-12-22 20:17
