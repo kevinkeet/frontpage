@@ -1,11 +1,11 @@
 date,peak_time,twl,level,tide_ft,offset_peak_ft,hs_capitola_ft,period_s,source,offset_ft,run_at_utc
-2026-12-23,11 PM,8.37,Low,3.92,0.7,1.7,20.5,CDIP nearshore (ECMWF),0.78,2026-12-23 20:46
-2026-12-24,10 AM,12.07,Watch,6.93,0.7,2.5,20.0,CDIP nearshore (ECMWF),0.78,2026-12-23 20:46
-2026-12-25,10 AM,14.12,Flood,6.8,0.97,6.0,18.2,CDIP nearshore (ECMWF),0.78,2026-12-23 20:46
-2026-12-26,12 PM,13.52,Flood,6.19,0.92,5.9,18.6,CDIP nearshore (ECMWF),0.78,2026-12-23 20:46
-2026-12-27,12 PM,12.27,Watch,5.75,0.8,5.3,17.2,CDIP nearshore (ECMWF),0.78,2026-12-23 20:46
-2026-12-28,3 PM,10.68,Low,4.17,1.2,7.7,12.5,CDIP nearshore (ECMWF),0.78,2026-12-23 20:46
-2026-12-29,2 PM,11.97,Watch,4.13,1.31,9.6,14.0,Open-Meteo offshore ECMWF (scaled),0.78,2026-12-23 20:46
-2026-12-30,3 AM,12.81,Flood,4.88,1.44,8.5,15.0,Open-Meteo offshore ECMWF (scaled),0.78,2026-12-23 20:46
-2026-12-31,5 AM,14.7,Flood,5.28,1.37,12.2,15.7,Open-Meteo offshore ECMWF (scaled),0.78,2026-12-23 20:46
-2027-01-01,5 AM,13.31,Flood,5.53,1.37,6.9,16.8,Open-Meteo offshore ECMWF (scaled),0.78,2026-12-23 20:46
+2026-12-23,11 PM,8.36,Low,3.92,0.69,1.7,20.5,CDIP nearshore (ECMWF),0.78,2026-12-23 21:45
+2026-12-24,10 AM,12.06,Watch,6.93,0.69,2.5,20.0,CDIP nearshore (ECMWF),0.78,2026-12-23 21:45
+2026-12-25,10 AM,14.11,Flood,6.8,0.96,6.0,18.2,CDIP nearshore (ECMWF),0.78,2026-12-23 21:45
+2026-12-26,12 PM,13.51,Flood,6.19,0.91,5.9,18.6,CDIP nearshore (ECMWF),0.78,2026-12-23 21:45
+2026-12-27,12 PM,12.26,Watch,5.75,0.79,5.3,17.2,CDIP nearshore (ECMWF),0.78,2026-12-23 21:45
+2026-12-28,3 PM,10.67,Low,4.17,1.19,7.7,12.5,CDIP nearshore (ECMWF),0.78,2026-12-23 21:45
+2026-12-29,2 PM,11.96,Watch,4.13,1.3,9.6,14.0,Open-Meteo offshore ECMWF (scaled),0.78,2026-12-23 21:45
+2026-12-30,3 AM,12.8,Flood,4.88,1.43,8.5,15.0,Open-Meteo offshore ECMWF (scaled),0.78,2026-12-23 21:45
+2026-12-31,5 AM,14.69,Flood,5.28,1.36,12.2,15.7,Open-Meteo offshore ECMWF (scaled),0.78,2026-12-23 21:45
+2027-01-01,5 AM,13.3,Flood,5.53,1.36,6.9,16.8,Open-Meteo offshore ECMWF (scaled),0.78,2026-12-23 21:45
