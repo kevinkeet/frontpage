@@ -1,11 +1,11 @@
 date,peak_time,twl,level,tide_ft,offset_peak_ft,hs_capitola_ft,period_s,source,offset_ft,run_at_utc
-2026-12-24,10 AM,12.17,Watch,6.93,0.65,2.6,20.0,CDIP nearshore (ECMWF),0.65,2026-12-24 09:29
-2026-12-25,10 AM,14.25,Flood,6.8,0.9,6.3,18.2,CDIP nearshore (ECMWF),0.65,2026-12-24 09:29
-2026-12-26,12 PM,13.82,Flood,6.19,0.92,6.4,18.6,CDIP nearshore (ECMWF),0.65,2026-12-24 09:29
-2026-12-27,12 PM,12.12,Watch,5.75,0.75,5.2,16.9,CDIP nearshore (ECMWF),0.65,2026-12-24 09:29
-2026-12-28,1 PM,12.51,Flood,4.96,1.42,7.2,15.4,CDIP nearshore (ECMWF),0.65,2026-12-24 09:29
-2026-12-29,3 AM,12.67,Flood,4.8,1.35,6.3,18.2,CDIP nearshore (ECMWF),0.65,2026-12-24 09:29
-2026-12-30,4 AM,11.96,Watch,5.07,1.31,8.9,12.1,CDIP nearshore (ECMWF),0.65,2026-12-24 09:29
-2026-12-31,4 AM,13.18,Flood,5.21,1.36,9.2,14.6,Open-Meteo offshore ECMWF (scaled),0.65,2026-12-24 09:29
-2027-01-01,5 AM,13.77,Flood,5.53,1.25,8.2,16.9,Open-Meteo offshore ECMWF (scaled),0.65,2026-12-24 09:29
-2027-01-02,6 AM,14.0,Flood,5.67,1.25,8.7,16.4,Open-Meteo offshore ECMWF (scaled),0.65,2026-12-24 09:29
+2026-12-24,10 AM,12.18,Watch,6.93,0.66,2.6,20.0,CDIP nearshore (ECMWF),0.64,2026-12-24 10:28
+2026-12-25,10 AM,14.06,Flood,6.8,0.91,5.9,18.2,CDIP nearshore (ECMWF),0.64,2026-12-24 10:28
+2026-12-26,12 PM,13.75,Flood,6.19,0.93,6.9,17.6,CDIP nearshore (ECMWF),0.64,2026-12-24 10:28
+2026-12-27,12 PM,12.17,Watch,5.75,0.75,5.0,17.6,CDIP nearshore (ECMWF),0.64,2026-12-24 10:28
+2026-12-28,1 PM,12.53,Flood,4.96,1.43,7.3,15.4,CDIP nearshore (ECMWF),0.64,2026-12-24 10:28
+2026-12-29,3 AM,13.01,Flood,4.8,1.36,7.0,18.2,CDIP nearshore (ECMWF),0.64,2026-12-24 10:28
+2026-12-30,4 AM,11.97,Watch,5.07,1.31,8.9,12.1,CDIP nearshore (ECMWF),0.64,2026-12-24 10:28
+2026-12-31,4 AM,13.18,Flood,5.21,1.36,9.2,14.6,Open-Meteo offshore ECMWF (scaled),0.64,2026-12-24 10:28
+2027-01-01,5 AM,13.77,Flood,5.53,1.26,8.2,16.9,Open-Meteo offshore ECMWF (scaled),0.64,2026-12-24 10:28
+2027-01-02,6 AM,14.01,Flood,5.67,1.26,8.7,16.4,Open-Meteo offshore ECMWF (scaled),0.64,2026-12-24 10:28
