@@ -1,11 +1,11 @@
 date,peak_time,twl,level,tide_ft,offset_peak_ft,hs_capitola_ft,period_s,source,offset_ft,run_at_utc
-2026-12-25,10 AM,13.87,Flood,6.8,0.89,5.6,18.2,CDIP nearshore (ECMWF),0.58,2026-12-25 09:12
-2026-12-26,1 AM,10.68,Low,4.16,1.14,4.2,18.2,CDIP nearshore (ECMWF),0.58,2026-12-25 09:12
-2026-12-27,12 PM,12.4,Watch,5.75,0.86,5.2,17.6,CDIP nearshore (ECMWF),0.58,2026-12-25 09:12
-2026-12-28,2 PM,10.85,Low,4.79,1.13,7.9,11.2,CDIP nearshore (ECMWF),0.58,2026-12-25 09:12
-2026-12-29,3 AM,12.73,Flood,4.8,1.15,7.1,17.7,CDIP nearshore (ECMWF),0.58,2026-12-25 09:12
-2026-12-30,4 AM,11.33,Watch,5.07,1.35,12.1,8.8,CDIP nearshore (ECMWF),0.58,2026-12-25 09:12
-2026-12-31,5 PM,11.8,Watch,3.07,1.13,10.0,16.6,Open-Meteo offshore ECMWF (scaled),0.58,2026-12-25 09:12
-2027-01-01,5 AM,14.08,Flood,5.53,1.26,9.0,16.7,Open-Meteo offshore ECMWF (scaled),0.58,2026-12-25 09:12
-2027-01-02,6 AM,13.99,Flood,5.67,1.26,6.5,19.6,Open-Meteo offshore ECMWF (scaled),0.58,2026-12-25 09:12
-2027-01-03,7 AM,11.29,Watch,5.74,1.26,3.8,14.6,Open-Meteo offshore ECMWF (scaled),0.58,2026-12-25 09:12
+2026-12-25,10 AM,13.88,Flood,6.8,0.9,5.6,18.2,CDIP nearshore (ECMWF),0.58,2026-12-25 10:13
+2026-12-26,1 AM,10.68,Low,4.16,1.15,4.2,18.2,CDIP nearshore (ECMWF),0.58,2026-12-25 10:13
+2026-12-27,12 PM,12.41,Watch,5.75,0.87,5.2,17.6,CDIP nearshore (ECMWF),0.58,2026-12-25 10:13
+2026-12-28,2 PM,10.86,Low,4.79,1.14,7.9,11.2,CDIP nearshore (ECMWF),0.58,2026-12-25 10:13
+2026-12-29,3 AM,12.73,Flood,4.8,1.16,7.1,17.7,CDIP nearshore (ECMWF),0.58,2026-12-25 10:13
+2026-12-30,4 AM,11.33,Watch,5.07,1.36,12.1,8.8,CDIP nearshore (ECMWF),0.58,2026-12-25 10:13
+2026-12-31,5 PM,11.8,Watch,3.07,1.14,10.0,16.6,Open-Meteo offshore ECMWF (scaled),0.58,2026-12-25 10:13
+2027-01-01,5 AM,14.08,Flood,5.53,1.27,9.0,16.7,Open-Meteo offshore ECMWF (scaled),0.58,2026-12-25 10:13
+2027-01-02,6 AM,14.0,Flood,5.67,1.27,6.5,19.6,Open-Meteo offshore ECMWF (scaled),0.58,2026-12-25 10:13
+2027-01-03,7 AM,11.3,Watch,5.74,1.27,3.8,14.6,Open-Meteo offshore ECMWF (scaled),0.58,2026-12-25 10:13
