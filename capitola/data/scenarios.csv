@@ -1,6 +1,6 @@
 scenario,offset_ft,flood_days,severe_days,p_any_severe
 "Average winter, 2000-2025 (observed)",,2.6,0.25,0.221
 Past El Niño winters (observed),,6.2,0.75,0.528
-Kelvin offset stays at today's level,0.76,20.8,1.59,0.796
+Kelvin offset stays at today's level,0.76,20.7,1.59,0.796
 Offset recedes like past El Niños (central),0.69,20.4,1.54,0.786
-Offset recedes fast,0.63,20.1,1.52,0.781
+Offset recedes fast,0.63,20.1,1.51,0.779
