@@ -1,11 +1,11 @@
 date,peak_time,twl,level,tide_ft,offset_peak_ft,hs_capitola_ft,period_s,source,offset_ft,run_at_utc
-2026-12-28,11 PM,9.41,Low,1.65,1.39,7.4,16.0,CDIP nearshore (ECMWF),0.92,2026-12-29 00:17
-2026-12-29,3 AM,13.14,Flood,4.8,1.24,7.5,18.2,CDIP nearshore (ECMWF),0.92,2026-12-29 00:17
-2026-12-30,4 AM,11.29,Watch,5.07,1.35,13.3,8.3,CDIP nearshore (ECMWF),0.92,2026-12-29 00:17
-2026-12-31,4 AM,13.57,Flood,5.21,1.21,9.0,16.3,CDIP nearshore (ECMWF),0.92,2026-12-29 00:17
-2027-01-01,5 AM,13.92,Flood,5.53,1.23,7.6,18.2,CDIP nearshore (ECMWF),0.92,2026-12-29 00:17
-2027-01-02,6 AM,12.84,Flood,5.67,1.09,5.6,17.8,CDIP nearshore (ECMWF),0.92,2026-12-29 00:17
-2027-01-03,10 PM,10.11,Low,3.5,1.21,8.7,11.8,Open-Meteo offshore ECMWF (scaled),0.92,2026-12-29 00:17
-2027-01-04,8 AM,12.15,Watch,5.74,0.86,6.3,14.8,Open-Meteo offshore ECMWF (scaled),0.92,2026-12-29 00:17
-2027-01-05,8 AM,11.95,Watch,5.83,1.03,4.4,16.6,Open-Meteo offshore ECMWF (scaled),0.92,2026-12-29 00:17
-2027-01-06,9 AM,11.6,Watch,5.82,1.03,6.0,12.5,Open-Meteo offshore ECMWF (scaled),0.92,2026-12-29 00:17
+2026-12-28,11 PM,9.41,Low,1.65,1.39,7.4,16.0,CDIP nearshore (ECMWF),0.93,2026-12-29 01:16
+2026-12-29,3 AM,13.14,Flood,4.8,1.24,7.5,18.2,CDIP nearshore (ECMWF),0.93,2026-12-29 01:16
+2026-12-30,4 AM,11.29,Watch,5.07,1.35,13.3,8.3,CDIP nearshore (ECMWF),0.93,2026-12-29 01:16
+2026-12-31,4 AM,13.57,Flood,5.21,1.21,9.0,16.3,CDIP nearshore (ECMWF),0.93,2026-12-29 01:16
+2027-01-01,5 AM,13.93,Flood,5.53,1.23,7.6,18.2,CDIP nearshore (ECMWF),0.93,2026-12-29 01:16
+2027-01-02,6 AM,12.84,Flood,5.67,1.09,5.6,17.8,CDIP nearshore (ECMWF),0.93,2026-12-29 01:16
+2027-01-03,10 PM,10.11,Low,3.5,1.21,8.7,11.8,Open-Meteo offshore ECMWF (scaled),0.93,2026-12-29 01:16
+2027-01-04,8 AM,12.15,Watch,5.74,0.86,6.3,14.8,Open-Meteo offshore ECMWF (scaled),0.93,2026-12-29 01:16
+2027-01-05,8 AM,11.95,Watch,5.83,1.03,4.4,16.6,Open-Meteo offshore ECMWF (scaled),0.93,2026-12-29 01:16
+2027-01-06,9 AM,11.6,Watch,5.82,1.03,6.0,12.5,Open-Meteo offshore ECMWF (scaled),0.93,2026-12-29 01:16
