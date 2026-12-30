@@ -1,11 +1,11 @@
 date,peak_time,twl,level,tide_ft,offset_peak_ft,hs_capitola_ft,period_s,source,offset_ft,run_at_utc
-2026-12-29,11 PM,7.81,Low,1.44,1.66,13.8,7.9,CDIP nearshore (ECMWF),1.12,2026-12-30 07:27
-2026-12-30,3 AM,11.41,Watch,4.88,1.55,13.9,8.3,CDIP nearshore (ECMWF),1.12,2026-12-30 07:27
-2026-12-31,5 AM,13.7,Flood,5.28,1.09,9.5,16.3,CDIP nearshore (ECMWF),1.12,2026-12-30 07:27
-2027-01-01,5 AM,13.86,Flood,5.53,1.23,7.5,18.2,CDIP nearshore (ECMWF),1.12,2026-12-30 07:27
-2027-01-02,6 AM,13.03,Flood,5.67,1.19,6.1,17.3,CDIP nearshore (ECMWF),1.12,2026-12-30 07:27
-2027-01-03,5 AM,8.96,Low,5.15,0.93,3.8,9.1,CDIP nearshore (ECMWF),1.12,2026-12-30 07:27
-2027-01-04,8 AM,10.68,Low,5.74,0.8,3.8,14.1,CDIP nearshore (ECMWF),1.12,2026-12-30 07:27
-2027-01-05,8 AM,11.42,Watch,5.83,0.79,3.5,17.7,CDIP nearshore (ECMWF),1.12,2026-12-30 07:27
-2027-01-06,9 AM,11.27,Watch,5.82,0.91,5.4,12.7,Open-Meteo offshore ECMWF (scaled),1.12,2026-12-30 07:27
-2027-01-07,9 AM,12.79,Flood,5.78,0.91,8.7,13.7,Open-Meteo offshore ECMWF (scaled),1.12,2026-12-30 07:27
+2026-12-30,3 AM,11.41,Watch,4.88,1.56,13.9,8.3,CDIP nearshore (ECMWF),1.13,2026-12-30 08:23
+2026-12-31,5 AM,13.7,Flood,5.28,1.09,9.5,16.3,CDIP nearshore (ECMWF),1.13,2026-12-30 08:23
+2027-01-01,5 AM,13.86,Flood,5.53,1.23,7.5,18.2,CDIP nearshore (ECMWF),1.13,2026-12-30 08:23
+2027-01-02,6 AM,13.04,Flood,5.67,1.2,6.1,17.3,CDIP nearshore (ECMWF),1.13,2026-12-30 08:23
+2027-01-03,5 AM,8.96,Low,5.15,0.93,3.8,9.1,CDIP nearshore (ECMWF),1.13,2026-12-30 08:23
+2027-01-04,8 AM,10.69,Low,5.74,0.81,3.8,14.1,CDIP nearshore (ECMWF),1.13,2026-12-30 08:23
+2027-01-05,8 AM,11.43,Watch,5.83,0.8,3.5,17.7,CDIP nearshore (ECMWF),1.13,2026-12-30 08:23
+2027-01-06,9 AM,11.13,Watch,5.82,0.91,4.2,14.2,Open-Meteo offshore ECMWF (scaled),1.13,2026-12-30 08:23
+2027-01-07,9 AM,11.49,Watch,5.78,0.91,5.8,13.1,Open-Meteo offshore ECMWF (scaled),1.13,2026-12-30 08:23
+2027-01-08,10 AM,13.82,Flood,5.69,0.91,7.3,18.8,Open-Meteo offshore ECMWF (scaled),1.13,2026-12-30 08:23
