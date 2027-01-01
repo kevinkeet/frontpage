@@ -1,5 +1,5 @@
 date,tide_mllw,tide_navd,offset_hold,still_hold,avg_hold,big_hold,offset_recede,still_recede,avg_recede,big_recede,offset_fast,still_fast,avg_fast,big_fast,high_tide_time,runup_typical,runup_big,level_avg_hold,level_big_hold,level_avg_recede,level_big_recede,level_avg_fast,level_big_fast
-2026-12-31,2.53,2.67,1.14,3.81,7.51,10.55,1.14,3.81,7.51,10.55,1.13,3.8,7.5,10.54,8:00 PM,3.7,6.74,Low,Low,Low,Low,Low,Low
+2026-12-31,2.18,2.32,1.14,3.46,7.16,10.2,1.14,3.46,7.16,10.2,1.13,3.45,7.15,10.19,9:00 PM,3.7,6.74,Low,Low,Low,Low,Low,Low
 2027-01-01,5.53,5.67,1.14,6.81,10.7,13.95,1.14,6.81,10.7,13.95,1.13,6.8,10.69,13.94,5:00 AM,3.89,7.14,Low,Flood,Low,Flood,Low,Flood
 2027-01-02,5.67,5.81,1.14,6.95,10.84,14.09,1.14,6.95,10.84,14.09,1.12,6.93,10.82,14.07,6:00 AM,3.89,7.14,Low,Flood,Low,Flood,Low,Flood
 2027-01-03,5.74,5.88,1.14,7.02,10.91,14.16,1.14,7.03,10.92,14.17,1.11,6.99,10.88,14.13,7:00 AM,3.89,7.14,Low,Flood,Low,Flood,Low,Flood
